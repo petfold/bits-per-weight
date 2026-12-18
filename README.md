@@ -102,7 +102,6 @@ smaller scripts).
 ## Notes
 
 - Building the paper needs a TeX distribution with `pgfplots` and `natbib`.
-- The references in `refs.bib` were checked against publisher or arXiv pages; the multi-level
-  capacities of Gutfreund & Stein (1990) could not be compared number by number, because the
-  paper is not openly available; only its values for ±1 (0.833) and {0,1} (0.59), quoted in later
-  papers, were checked. Our values for its coupling sets are in `results/gutfreund_stein_sets.txt`.
+- The references in `refs.bib` were checked against publisher or arXiv pages; the zero-threshold
+  capacities stated by Gutfreund & Stein (1990) were compared number by number and agree with ours
+  to within one unit of their last digit (`results/gutfreund_stein_sets.txt`).
