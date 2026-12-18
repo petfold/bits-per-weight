@@ -15,7 +15,8 @@ Setting: random Gaussian patterns, random labels, zero errors. "Load" = bits sto
   α\*(1) = 0.847, α\*(2) = 1.390, α\*(4) = 1.852, α\*(6) = 1.966, α\*(8) = 1.992.
   α\*(R) ≈ R − R²/(π² ln 2) for small R and ≈ 2 − 1.95·2^(−R) for large R.
   The one-bit case is known (Krauth & Mézard 1989; Altschuler & Tikhomirov 2024); the proof carries
-  over unchanged.
+  over unchanged. Both halves of the statement are machine-checked in Lean 4 (`lean/`),
+  conditional on the Gardner volume formula.
 - K equally spaced levels (replica calculation): 0.833, 1.175, 1.360, 1.660, 1.822, 1.952, 1.987 bits
   per weight for K = 2, 3, 4, 8, 16, 64, 256; that is 0.83, 0.74, 0.68, 0.55, 0.46, 0.33, 0.25 per
   bit of weight. So: no precision reaches 2 bits, 2 bits of precision give about 68% of it, 6 bits
@@ -88,6 +89,8 @@ What is new and what is not is set out in the paper (end of the introduction and
   `train_replicates.py` (second measurement of the best entry for every network and precision),
   `train_sensitivity.py` (budget and size), `train_controls.py` (references),
   `verify_solutions.py` (recount of the errors of solved networks).
+- `lean/` – Lean 4 formalisation of Proposition 1 (the rate–capacity bound and its converse),
+  conditional on the Gardner volume formula; see `lean/README.md`.
 - `results/` – raw output of all runs; `results/logs/` the training logs;
   `results/independent_check/` a second, independently written replica solver.
 - `train_capacity_results.json`, `train_capacity_highK.json` – the trained loads at every step
@@ -111,8 +114,8 @@ smaller scripts).
   `paper/refs.bib` and `paper/data/` – and the raw results – the output files and logs in
   `results/`, `train_capacity_results.json` and `train_capacity_highK.json` – are licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`paper/LICENSE`, `results/LICENSE`).
-- The code – every `.py` file, including those in `paper/` and `results/` – is under the MIT
-  licence (`LICENSE`).
+- The code – every `.py` file, including those in `paper/` and `results/`, and the Lean files in
+  `lean/` – is under the MIT licence (`LICENSE`).
 
 ## Notes
 

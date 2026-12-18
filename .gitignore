@@ -7,3 +7,6 @@ paper/*.blg
 paper/*.log
 paper/*.out
 __pycache__/
+
+# Lean build files and downloaded packages
+lean/.lake/
