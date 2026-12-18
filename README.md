@@ -111,5 +111,6 @@ smaller scripts).
   Opper (1989), and Barkai & Kanter (1991) (parity machine, capacity 1 for two or more hidden
   units; their exhaustive search agrees with ours).
 - Open point: Shcherbina & Tirozzi (2002, 2003) prove the Gardner volume formula for ±1 patterns.
-  The main proposition needs it for Gaussian patterns and relies on the form quoted by Altschuler &
-  Tikhomirov (2024), who refer to Talagrand's monographs; that was not checked against a proof.
+  The main proposition needs it for Gaussian patterns. That statement is in the introduction of
+  Talagrand's *Mean Field Models for Spin Glasses*, Volume I (read in a 2010 draft); its proof is
+  in Volume II, which was not read.
