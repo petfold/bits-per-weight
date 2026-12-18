@@ -1,0 +1,9 @@
+single unit, $N=1000$              K=2  anneal 4000 epochs, step 0.03: 0.698  [0.688, 0.708]   main experiment 0.651   (2.3 min)
+single unit, $N=250$               K=2  anneal 1000 epochs, step 0.03: 0.608  [0.600, 0.616]   main experiment 0.651   (0.1 min)
+single unit, $N=4000$              K=2  anneal 1000 epochs, step 0.03: 0.607  [0.599, 0.616]   main experiment 0.651   (4.8 min)
+one hidden layer, 100--25--1       K=2  anneal 4000 epochs, step 0.03: 0.370  [0.365, 0.375]   main experiment 0.397   (5.6 min)
+two hidden layers, 40--40--40--1   K=2  anneal 4000 epochs, step 0.03: 0.215  [0.212, 0.219]   main experiment 0.218   (3.4 min)
+one hidden layer, 150--36--1       K=2  anneal 1000 epochs, step 0.03: 0.322  [0.318, 0.327]   main experiment 0.397   (4.1 min)
+single unit, $N=1000$              K=4  anneal 4000 epochs, step 0.03: 1.100  [1.085, 1.116]   main experiment 1.147   (2.6 min)
+single unit, $N=1000$              K=2  sbpi   4000 epochs, step 0.03: 0.740  [0.730, 0.751]   main experiment 0.690   (3.2 min)
+total 26 min; results in results/sensitivity.json

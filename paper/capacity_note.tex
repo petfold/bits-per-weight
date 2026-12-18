@@ -1,0 +1,1073 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[round,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% \input is not expandable, which breaks a following \bottomrule; read table rows with the primitive
+% files of the accompanying repository: \repofile{path}{text shown}
+\newcommand{\repourl}{https://github.com/petfold/quantiseweights}
+\newcommand{\repofile}[2]{\href{\repourl/blob/main/#1}{\texttt{#2}}}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+
+% numbers of the training experiments quoted in the text (written by make_data.py)
+\input{data/numbers.tex}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\astar}{\alpha^{\ast}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\DeclareMathOperator{\sign}{sign}
+
+% colours used in all plots
+\definecolor{cbound}{RGB}{31,78,140}
+\definecolor{cgrid}{RGB}{200,80,30}
+\definecolor{cint}{RGB}{40,140,90}
+\definecolor{cexact}{RGB}{120,60,150}
+\definecolor{cste}{RGB}{150,150,150}
+
+\title{How many bits can a weight store?\\[2pt]
+\large A rate--capacity view of weight quantisation}
+\author{Peter F\"oldi\'ak}
+\date{Draft of 18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Cover's counting argument shows that a threshold unit with $N$ real weights can store $2N$ random
+binary labels: two bits per weight, however many bits are used to write each weight down. We ask
+how much of this survives when a weight is described with only $R$ bits, and which precision
+stores the most per bit of memory.
+(i)~For \emph{any} fixed set of $2^{RN}$ weight vectors---any scalar or vector quantiser, pruning
+pattern or entropy code---the stored load cannot exceed $\astar(R)$, the load at which the Gardner
+volume of the solution space equals $2^{-RN}$. This extends the bound $0.847$ known for $\pm1$
+weights to all rates, and random codebooks attain it, so $\astar(R)$ is the rate--capacity function
+of the unit. It behaves as $R-R^2/(\pi^2\ln 2)$ for small $R$ and as $2-1.95\cdot 2^{-R}$ for large $R$.
+(ii)~Replica calculations indicate that integer-valued weights of fixed norm (a uniform grid of
+unbounded range with entropy coding) attain $\astar(R)$ to within $0.016$ bits per weight at every
+rate and to within $10^{-3}$ bits above 1.8 bits per weight; below one bit they turn into sparse
+ternary weights. Ordinary $K$-level weights reach $97.8$--$99.8\%$ of $\astar(\log_2 K)$; their
+shortfall has two sources, unequal use of the levels and the bounded range.
+The number of stored bits per bit of weight therefore falls monotonically with precision: it tends
+to $1$ as $R\to0$, and is $0.83$ at one bit, $0.68$ at two, $0.46$ at four and at most $1/16$ at
+thirty-two.
+(iii)~Exhaustive search over all weight settings of networks with up to $3\times10^7$ settings
+confirms this ordering, the advantage of sparse weights, and the predicted advantage of committee
+and parity machines over a single unit.
+(iv)~Training is another matter. On a unit with 1000 weights the best of three training rules
+reaches \nUnitFracLo--\nUnitFracHi\% of the theoretical capacity at every precision from one to
+four bits, and little is gained beyond six bits, so the ordering survives. In small ReLU
+networks with hidden layers it does not: the load reached grows roughly in proportion to the
+number of bits per weight up to at least four bits, so that low precision has no advantage per
+bit of memory, and 32-bit weights store more than two bits each.
+\end{abstract}
+
+\section{Introduction}
+
+\citet{Cover1965} showed that $N$ adjustable real weights of a threshold unit can realise almost
+every assignment of binary labels to $P$ random input patterns when $P<2N$ and almost none when
+$P>2N$. Read as a statement about memory, the unit stores two bits per weight
+\citep{MitchisonDurbin1989,HertzKroghPalmer1991,MacKay2003}, and the statement does not depend on how
+many bits are used to \emph{represent} a weight. \citet{Gardner1988} recovered the same capacity
+from the volume of the set of weight vectors that solve the problem.
+
+Networks are now routinely run, and sometimes trained, with weights of very low precision: one
+bit, three levels (``1.58 bits''), two to four bits
+\citep{CourbariauxBengioDavid2015,HubaraEtAl2016,WangEtAl2023BitNet,MaEtAl2024,LiuEtAl2025ParetoQ}.
+It is tempting to connect the two facts: if a weight cannot hold more than two bits of
+information, more than about two bits of precision ought to be wasted. This note makes the
+connection quantitative, in the only setting where it can be made exact: storage of random labels
+without errors. Two questions have to be kept apart:
+\begin{enumerate}[nosep,label=(\alph*)]
+\item how many of Cover's two bits per weight survive when a weight is described with $R$ bits;
+\item which precision stores the most per bit of memory.
+\end{enumerate}
+The answers pull in opposite directions. More precision always stores more per weight, but never
+more than two bits, and the last fraction of a bit is expensive: four bits of precision buy
+$91$--$93\%$ of the two bits, six bits buy $98\%$. Per bit of memory, on the other hand, lower
+precision is always better, and the best use of a fixed amount of memory is many very sparse
+weights rather than fewer one-bit weights.
+
+\paragraph{Results.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{A rate--capacity function} (Section~\ref{sec:rate}). For every fixed code with
+$2^{RN}$ weight vectors the capacity is at most $\astar(R)$, defined through the Gardner volume;
+random codes attain it. The proof is the first-moment argument sketched by
+\citet{KrauthMezard1989} for $\pm1$ weights and made rigorous by \citet{AltschulerTikhomirov2024};
+it uses nothing about the cube and applies to any quantisation scheme.
+\item \emph{Scalar codes are nearly optimal} (Section~\ref{sec:scalar}). Integer weights of
+fixed norm lose at most $0.016$ bits per weight relative to $\astar(R)$, and nothing measurable above
+two bits. There is no analogue here of the $0.25$-bit space-filling loss that scalar quantisers
+suffer in rate--distortion theory. Fixed-length $K$-level codes lose more
+(Table~\ref{tab:uniform}): up to half a bit because their levels are not used equally often, and
+up to $0.14$ bits because their range is bounded.
+\item \emph{Exhaustive search} (Section~\ref{sec:exact}). For networks small enough to try every
+weight setting the capacity can be measured without any learning rule. The measurements follow
+the theory with a finite-size excess of $4$--$7\%$.
+\item \emph{Training} (Section~\ref{sec:train}). Straight-through training, an annealed
+quantiser and a perceptron-like rule with hidden states are compared with the theory on a single
+unit, where they reach a nearly constant fraction of the capacity at every precision, and on
+small ReLU networks, where the load per bit of memory hardly depends on the precision up to at
+least four bits.
+\end{enumerate}
+
+\paragraph{Relation to earlier work.}
+The capacity $0.833$ of $\pm1$ weights is due to \citet{KrauthMezard1989}; rigorous lower and upper
+bounds now match it under numerical hypotheses \citep{DingSun2019,Huang2024}. Capacities for other
+discrete level sets were computed by \citet{GutfreundStein1990}, and for $\pm1$ weights of which a
+fraction is removed by \citet{BoutenKomodaSerneels1990}, who found the maximum $1.17$ when $63\%$
+of the weights are kept. \citet{BaldassiEtAl2016} studied
+non-negative multi-level synapses and noted that the gain in capacity from additional synaptic
+states decreases quickly. \citet{XuOhzekiKabashima2025} analyse the capacity when a subset of
+\emph{continuous} weights is selected. What is added here is the formulation in terms of bits per
+weight for arbitrary codes, the comparison of scalar codes with the resulting bound (the
+near-optimality of the entropy-coded uniform grid, including its sparse low-rate limit, and the
+two sources of loss of $K$-level weights), the exhaustive checks at a fixed memory budget, and the
+training experiments. The ingredients are classical, and earlier statements of some of these points may
+exist that we have not found; Section~\ref{sec:status} separates what is proved, what is a
+replica calculation and what is an experiment.
+
+\section{Setting}\label{sec:setting}
+
+A threshold unit with weight vector $w\in\mathbb{R}^N$ answers $\sign(w\cdot x)$ to an input
+$x\in\mathbb{R}^N$. The patterns $x^1,\dots,x^P$ are independent standard Gaussian vectors and
+the labels $y^1,\dots,y^P$ are independent and uniform on $\{-1,+1\}$. A weight vector
+\emph{stores} the labels if $y^\mu\,w\cdot x^\mu>0$ for all $\mu$. The load is $\alpha=P/N$;
+since every label is one bit, $\alpha$ is the number of bits stored per weight.
+
+A \emph{code of rate $R$} is a set $\mathcal{C}_N\subset\mathbb{R}^N\setminus\{0\}$ of at most
+$2^{RN}$ weight vectors, fixed before the patterns are drawn. Naming one of its members takes $RN$
+bits, that is $R$ bits per weight. Examples are weights restricted to $K$ levels ($R=\log_2 K$),
+ternary weights of which a fraction $p$ is non-zero ($R=H_2(p)+p$, with $H_2$ the binary entropy),
+vector-quantised weights, and any of these followed by an entropy code. The \emph{capacity} of a
+code is the largest load at which, with probability tending to one as $N\to\infty$, some member of
+the code stores the labels. Its \emph{efficiency} is $\eta=\alpha/R$, stored bits per bit of weight.
+
+Two ceilings are elementary. A fixed weight vector stores $P$ random labels with probability
+$2^{-P}$, so the expected number of members of the code that do so is at most $2^{N(R-\alpha)}$:
+\begin{equation}
+\alpha\le R \qquad\text{(counting bound)},\qquad\qquad \alpha\le 2\qquad\text{(Cover)}. \label{eq:elementary}
+\end{equation}
+The first holds for any architecture with $RN$ bits of weights; the second is specific to a
+single unit.
+
+\section{The rate--capacity function}\label{sec:rate}
+
+Only the direction of $w$ matters, so weight vectors can be taken on the unit sphere. Let
+$V$ be the fraction of the sphere (in the uniform measure) occupied by weight vectors that store
+the labels. \citet{Gardner1988} found that $V$ is exponentially small in $N$ with a definite rate:
+for $\alpha<2$,
+\begin{equation}
+\frac1N\ln V \;\longrightarrow\; g(\alpha)=\min_{0\le q<1}\Bigl[\tfrac12\ln(1-q)+\frac{q}{2(1-q)}
++\alpha\int\! Dt\,\ln H\Bigl(t\sqrt{\tfrac{q}{1-q}}\Bigr)\Bigr], \label{eq:gardner}
+\end{equation}
+where $Dt$ is the standard Gaussian measure and $H(x)=\int_x^\infty Dt$. The convergence, in
+probability, was proved by \citet{ShcherbinaTirozzi2003}. We write
+\begin{equation}
+v(\alpha)=-\frac{g(\alpha)}{\ln 2}
+\end{equation}
+for the number of bits per weight needed to single out a region of the size of the solution
+space, and $\astar(R)$ for the inverse function, $v(\astar(R))=R$. The function $v$ increases from
+$0$ at $\alpha=0$ to infinity at $\alpha=2$.
+
+\begin{proposition}\label{prop:rate}
+Let $\mathcal{C}_N$ be a code of rate $R$. \textup{(i)} If $R<v(\alpha)$, the probability that some
+member of $\mathcal{C}_N$ stores $\alpha N$ random labels tends to zero; hence the capacity of
+every code of rate $R$ is at most $\astar(R)$. \textup{(ii)} If $R>v(\alpha)$ and $\mathcal{C}_N$
+consists of $2^{RN}$ independent uniformly random directions, drawn independently of the patterns,
+that probability tends to one.
+\end{proposition}
+
+\begin{proof}
+Let $S\subset S^{N-1}$ be the set of directions that store the labels, so that $V=\sigma(S)$ with
+$\sigma$ the uniform measure, and normalise the members of the code to unit length. Because the
+patterns are Gaussian, $S$ and $OS$ have the same distribution for every rotation $O$. Take $O$
+uniformly random and independent of the patterns. Then
+\[
+\P\bigl[\mathcal{C}_N\cap S\neq\emptyset\bigr]
+=\E\,\P_O\bigl[\mathcal{C}_N\cap OS\neq\emptyset\bigr]
+\le \E\min\Bigl(1,\sum_{w\in\mathcal{C}_N}\P_O\bigl[O^{-1}w\in S\bigr]\Bigr)
+=\E\min\bigl(1,|\mathcal{C}_N|\,V\bigr),
+\]
+since $O^{-1}w$ is uniform on the sphere. By \eqref{eq:gardner}, $V\le 2^{-N(v(\alpha)-\epsilon)}$
+with probability tending to one for every $\epsilon>0$, so the right-hand side tends to zero when
+$R<v(\alpha)$. For (ii), conditionally on the patterns the probability that none of $M=2^{RN}$
+independent uniform directions falls in $S$ is $(1-V)^M\le e^{-MV}$, and
+$MV\ge 2^{N(R-v(\alpha)-\epsilon)}$ with probability tending to one.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.25]
+\tikzset{cw/.style={circle,fill=black!55,inner sep=0.9pt}, hit/.style={circle,fill=cgrid,inner sep=1.5pt}}
+% ---- panel (a): large solution space, coarse code
+\begin{scope}
+\draw[black!50] (0,0) circle (1.5);
+\fill[cbound!22,draw=cbound,thick] (-0.55,-0.35)--(0.75,-0.6)--(1.05,0.45)--(0.1,1.0)--(-0.75,0.5)--cycle;
+\foreach \p in {(-1.23,-0.50),(-1.17,0.11),(-1.25,0.55),(-0.55,-1.09),(-0.52,-0.45),(-0.68,0.05),(-0.69,0.58),
+ (-0.52,1.28),(-0.01,-1.25),(0.02,-0.63),(-0.06,1.21),(0.65,-1.10),(0.47,-0.57),(0.63,1.12),(1.12,-0.55),
+ (1.19,0.02),(1.08,0.72)} \node[cw] at \p {};
+\foreach \p in {(-0.13,-0.08),(0.00,0.63),(0.45,0.09),(0.62,0.68)} \node[hit] at \p {};
+\node[below,align=center,font=\small] at (0,-1.6) {(a) few patterns};
+\end{scope}
+% ---- panel (b): small solution space, coarse code
+\begin{scope}[xshift=3.7cm]
+\draw[black!50] (0,0) circle (1.5);
+\fill[cbound!22,draw=cbound,thick] (0.02,0.05)--(0.33,-0.02)--(0.38,0.27)--(0.12,0.36)--cycle;
+\foreach \p in {(-1.23,-0.50),(-1.17,0.11),(-1.25,0.55),(-0.55,-1.09),(-0.52,-0.45),(-0.68,0.05),(-0.69,0.58),
+ (-0.52,1.28),(-0.01,-1.25),(0.02,-0.63),(-0.13,-0.08),(0.00,0.63),(-0.06,1.21),(0.65,-1.10),(0.47,-0.57),
+ (0.45,0.09),(0.62,0.68),(0.63,1.12),(1.12,-0.55),(1.19,0.02),(1.08,0.72)} \node[cw] at \p {};
+\node[below,align=center,font=\small] at (0,-1.6) {(b) more patterns, same code};
+\end{scope}
+% ---- panel (c): small solution space, finer code
+\begin{scope}[xshift=7.4cm]
+\draw[black!50] (0,0) circle (1.5);
+\fill[cbound!22,draw=cbound,thick] (0.02,0.05)--(0.33,-0.02)--(0.38,0.27)--(0.12,0.36)--cycle;
+\foreach \p in {(-1.33,-0.46),(-1.32,-0.27),(-1.39,0.02),(-1.34,0.29),(-1.05,-0.76),(-1.06,-0.57),(-1.12,-0.21),
+ (-1.11,0.06),(-1.07,0.23),(-1.06,0.56),(-1.12,0.80),(-0.78,-1.11),(-0.83,-0.76),(-0.79,-0.51),(-0.75,-0.29),
+ (-0.84,0.03),(-0.79,0.35),(-0.74,0.57),(-0.77,0.86),(-0.84,1.12),(-0.49,-1.00),(-0.54,-0.74),(-0.48,-0.55),
+ (-0.56,-0.22),(-0.55,0.08),(-0.55,0.32),(-0.50,0.53),(-0.49,0.81),(-0.58,1.05),(-0.29,-1.33),(-0.21,-1.09),
+ (-0.22,-0.78),(-0.29,-0.53),(-0.31,-0.22),(-0.23,-0.03),(-0.28,0.33),(-0.30,0.57),(-0.22,0.84),(-0.31,1.15),
+ (-0.23,1.38),(-0.02,-1.33),(-0.04,-1.06),(0.02,-0.75),(-0.04,-0.48),(0.02,-0.24),(-0.04,0.07),(-0.02,0.30),
+ (0.02,0.61),(0.02,0.89),(-0.02,1.12),(0.02,1.38),(0.26,-1.35),(0.28,-1.05),(0.29,-0.76),(0.25,-0.57),
+ (0.25,-0.27),(0.29,0.52),(0.28,0.86),(0.30,1.06),(0.53,-1.08),(0.55,-0.82),(0.54,-0.46),(0.55,-0.28),
+ (0.55,0.07),(0.59,0.32),(0.60,0.60),(0.57,0.83),(0.51,1.13),(0.83,-1.10),(0.85,-0.83),(0.78,-0.54),
+ (0.83,-0.21),(0.85,0.05),(0.84,0.30),(0.80,0.53),(0.86,0.82),(0.84,1.05),(1.08,-0.81),(1.14,-0.47),
+ (1.07,-0.24),(1.14,-0.01),(1.14,0.34),(1.12,0.59),(1.11,0.84),(1.40,-0.03),(1.31,0.30)} \node[cw] at \p {};
+\foreach \p in {(0.29,0.01),(0.26,0.25)} \node[hit] at \p {};
+\node[below,align=center,font=\small] at (0,-1.6) {(c) more bits per weight};
+\end{scope}
+\end{tikzpicture}
+\caption{The argument behind Proposition~\ref{prop:rate}. The disc stands for the sphere of weight
+directions, the shaded region for the weight vectors that store the labels (a fraction
+$2^{-Nv(\alpha)}$ of the sphere), the dots for the $2^{RN}$ weight vectors that $R$ bits per
+weight can name. Each pattern shrinks the region; a solution survives only as long as the code
+is dense enough to keep a point inside, $R\ge v(\alpha)$. Only the number of points matters, not
+how they are arranged.}
+\label{fig:schematic}
+\end{figure}
+
+Part (i) for the cube $\{-1,+1\}^N$ is the theorem of \citet{AltschulerTikhomirov2024}, who
+credit the argument to Section~5 of \citet{KrauthMezard1989}; the proof above is theirs with the
+cube replaced by an arbitrary finite set. Figure~\ref{fig:schematic} illustrates it. The
+proposition says that $\astar(R)$ plays for storage the role that the rate--distortion function
+plays for compression: no way of spending $R$ bits per weight stores more than $\astar(R)$ bits
+per weight, and unstructured codes store that much. Two remarks on its scope. First, the code
+must be fixed before the labels are seen; a codebook learned from the data counts through the
+bits needed to describe it. Second, capacity refers to the best member of the code, not to the
+result of rounding a real-valued solution to the nearest member.
+
+\begin{remark}[Several units]\label{rem:tree}
+The proof uses only that the distribution of the solution set is invariant under a group that
+acts transitively on the weight space. It therefore applies unchanged to networks in which each
+hidden unit has its own inputs and the output is a fixed function of the hidden units (committee
+and parity machines with a tree structure): rotate the weights of each hidden unit separately
+and take for $V$ the fraction of the product of spheres that stores the labels. A fixed weight
+setting stores $P$ random labels with probability $2^{-P}$, so the mean of $V$ is $2^{-P}$ for
+every architecture; hence $v(\alpha)\ge\alpha$, and the volume bound is never weaker than the
+counting bound. The typical volumes of such networks are known only from replica calculations.
+\end{remark}
+
+\paragraph{Low and high rates.}
+Expanding \eqref{eq:gardner} for small $q$ gives $g(\alpha)=-\alpha\ln2-\alpha^2/\pi^2+O(\alpha^3)$, and for
+$\alpha\to2$ the minimum is at $1-q\simeq(2-\alpha)/4$, which gives
+$g(\alpha)=\ln(2-\alpha)-\ln 4+1-\tfrac12\ln\pi+\tfrac{\gamma}{2}+o(1)$ with $\gamma$ Euler's constant. Hence
+\begin{equation}
+\astar(R)= R-\frac{R^2}{\pi^2\ln 2}+O(R^3)\quad(R\to0),\qquad
+2-\astar(R)\simeq \frac{4\sqrt{\pi}}{e}\,e^{-\gamma/2}\;2^{-R}\approx1.95\cdot2^{-R}\quad(R\to\infty).
+\label{eq:asympt}
+\end{equation}
+At low rates almost every bit of weight stores a bit, with efficiency $\eta\simeq1-0.146\,R$. At
+high rates each further bit of precision halves the distance to Cover's limit; the approach to
+the limit is slow, the product $(2-\astar)\,2^{R}$ being still $2.09$ at $R=8$ and $1.96$ at $R=16$.
+Table~\ref{tab:bound} lists values in between and Figure~\ref{fig:rate} shows the whole curve.
+At $R=1$ the bound is $0.8466$, the value known for $\pm1$ weights.
+
+\begin{table}[t]
+\centering
+\caption{The rate--capacity function $\astar(R)$ of a threshold unit: the largest load that any
+code of $R$ bits per weight can store.}
+\label{tab:bound}
+\begin{tabular}{lccc}
+\toprule
+bits per weight $R$ & $\astar(R)$ & efficiency $\astar/R$ & fraction of Cover's limit, $\astar/2$\\
+\midrule
+\tabinput{data/tab_bound.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=0.5\textwidth, height=6.4cm, tick label style={font=\small}, label style={font=\small},
+  legend style={font=\footnotesize, draw=none, fill=none}, legend cell align=left]
+\nextgroupplot[xlabel={bits per weight $R$}, ylabel={bits stored per weight $\alpha$},
+  xmin=0, xmax=6.2, ymin=0, ymax=2.2, legend pos=south east]
+\addplot[black!45, dashed] coordinates {(0,0) (2.2,2.2)};
+\addlegendentry{counting bound, $\alpha=R$}
+\addplot[black!45, dotted, thick] coordinates {(0,2) (6.2,2)};
+\addlegendentry{Cover, $\alpha=2$}
+\addplot[cbound, very thick] table[x=bits, y=alpha] {data/volume_bound.dat};
+\addlegendentry{$\astar(R)$: best possible}
+\addplot[cint, thick, densely dashed] table[x=bits, y=alpha] {data/integer.dat};
+\addlegendentry{integer weights, fixed norm}
+\addplot[cgrid, only marks, mark=*, mark size=2pt] table[x=bits, y=alpha] {data/uniform.dat};
+\addlegendentry{$K$ levels, $R=\log_2K$}
+\node[font=\scriptsize, anchor=north west, cgrid] at (axis cs:1.02,0.80) {$K{=}2$};
+\node[font=\scriptsize, anchor=north west, cgrid] at (axis cs:2.02,1.33) {$4$};
+\node[font=\scriptsize, anchor=north west, cgrid] at (axis cs:3.02,1.63) {$8$};
+\node[font=\scriptsize, anchor=north west, cgrid] at (axis cs:4.02,1.79) {$16$};
+\nextgroupplot[xlabel={bits per weight $R$}, ylabel={efficiency $\eta=\alpha/R$},
+  xmode=log, xmin=0.02, xmax=45, ymin=0, ymax=1.05, legend pos=south west, log ticks with fixed point,
+  xtick={0.03,0.1,0.3,1,3,10,32}]
+\addplot[cbound, very thick] table[x=bits, y=eff] {data/volume_bound.dat};
+\addlegendentry{$\astar(R)/R$}
+\addplot[cint, thick, densely dashed] table[x=bits, y=eff] {data/integer.dat};
+\addlegendentry{integer weights}
+\addplot[cgrid, only marks, mark=*, mark size=2pt] table[x=bits, y=eff] {data/uniform.dat};
+\addlegendentry{$K$ levels}
+\addplot[black!45, dotted, thick, domain=8:45, samples=30] {2/x};
+\addlegendentry{$2/R$}
+\addplot[black, only marks, mark=square*, mark size=2pt] coordinates {(16,0.125) (32,0.0625)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: the rate--capacity function $\astar(R)$ of a threshold unit with the two
+elementary ceilings \eqref{eq:elementary}, the capacity of integer weights of fixed norm
+(replica calculation; below about one bit these are sparse ternary weights) and of ordinary
+$K$-level weights, $K=2,3,4,5,6,8,12,16,32,64$. Right: the same as stored bits per bit of
+weight, on a logarithmic rate axis ($K$ up to 256). The two squares mark the ceiling $2/R$ for
+16-bit and 32-bit weights.}
+\label{fig:rate}
+\end{figure}
+
+\section{Scalar codes}\label{sec:scalar}
+
+Random codes are of no practical use. The codes that are used restrict each weight separately to
+a finite set $L$ of levels. For such a code the number of solutions, and hence the capacity, can
+be computed with the replica method \citep{KrauthMezard1989,GutfreundStein1990}. In the
+replica-symmetric ansatz the entropy per weight of the solutions with squared norm $QN$ is the
+extremum over $q$, $\hat q$ and $A$ of
+\begin{equation}
+s=-\frac{\hat q}{2}(Q-q)-AQ+\int\!Dz\,\ln\sum_{w\in L}\exp\bigl(Aw^2+z\sqrt{\hat q}\,w\bigr)
++\alpha\int\!Dt\,\ln H\Bigl(t\sqrt{\tfrac{q}{Q-q}}\Bigr), \label{eq:rs}
+\end{equation}
+and the capacity is the load at which $s$ vanishes (Appendix~\ref{app:replica}). For $\pm1$ weights
+this zero-entropy point, $\alpha_c=0.833$, is the result of \citet{KrauthMezard1989}. We consider
+three families.
+
+\paragraph{$K$ equally spaced levels.} Here the code is $L^N$ with $L$ the $K$ levels, $R=\log_2K$,
+and $Q$ is free: the solutions choose their own norm, which amounts to choosing how often each
+level is used. Table~\ref{tab:uniform} gives the capacities. They are within about $2\%$ of
+$\astar(\log_2K)$ throughout. The table also expresses the shortfall as a rate: $K=256$ levels
+store what an ideal code stores with $0.63$ bits less. The shortfall has two parts. The first
+arises because the levels are not used equally often: the solutions at capacity have a definite
+norm, the $K$-level vectors of that norm number $2^{NR'}$ with $R'<\log_2K$, and an entropy code
+would describe them with $R'$ bits per weight. This part grows with $K$ and reaches half a bit at
+$K=256$. The second part, $R'-v(\alpha_c)$, is what even an entropy-coded $K$-level code loses.
+For $K\ge8$ it is $0.10$--$0.14$ bits and comes from the bounded range: if the norm is held at a
+value so small that the outermost levels go unused, it falls below $10^{-3}$ bits (for $K=16$ and
+$64$), and it grows as the weights fill the range. Weight vectors confined to a cube do not cover
+the directions of the sphere evenly, and the count of code vectors then overstates what they can
+store. For $K=2$ and $3$ the second part is the price of a coarse grid.
+
+\begin{table}[t]
+\centering
+\caption{Capacity of a threshold unit whose weights take $K$ equally spaced levels
+(replica-symmetric zero-entropy point), compared with the best any code of the same rate could do.
+The rate lost is $\log_2K-v(\alpha_c)$; ``unequal use'' is the part an entropy code for the levels
+would recover.}
+\label{tab:uniform}
+\begin{tabular}{rccccccc}
+\toprule
+ & & & & & \multicolumn{3}{c}{rate lost (bits per weight)}\\
+\cmidrule(lr){6-8}
+$K$ & $R=\log_2K$ & capacity $\alpha_c$ & $\alpha_c/R$ & \% of $\astar(R)$ & total & unequal use & rest\\
+\midrule
+\tabinput{data/tab_uniform.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sparse ternary weights.} Let a fraction $p$ of the weights be $\pm1$ and the rest zero.
+There are $2^{N(H_2(p)+p)}$ such vectors, so $R=H_2(p)+p$, which is less than one bit for $p<0.227$.
+In \eqref{eq:rs} this fixes $Q=p$, and $A$ becomes the Lagrange multiplier of the constraint. The
+capacity as a function of $p$ was obtained by \citet{BoutenKomodaSerneels1990}; its maximum,
+$1.17$ at $p=0.63$, is the free ternary code of Table~\ref{tab:uniform}. Counted per bit, the
+capacity rises steadily as the weights become sparser: $0.833$ for $p=1$, $0.848$ for
+$p=0.2$ ($R=0.92$), $0.893$ for $p=0.1$ ($R=0.57$), $0.962$ for $p=0.01$ ($R=0.09$). At equal rate
+sparse ternary weights are slightly better than dense binary ones: at one bit per weight
+($p=0.227$) they store $0.838$ against $0.833$.
+
+\paragraph{Integer weights of fixed norm.} A third family contains the second and avoids both
+losses of the first: weights in $\mathbb{Z}$ with a fixed mean square $Q$. In practice this is
+rounding to a uniform grid of unbounded range whose step is $1/\sqrt{Q}$ times the
+root-mean-square weight, followed by an entropy code. The number of
+such vectors is $2^{NR(Q)}$ with $R(Q)$ the entropy of the maximum-entropy distribution on the
+integers with second moment $Q$; for small $Q$ the weights are sparse ternary with $p=Q$, for
+large $Q$ the grid is fine and $R(Q)\simeq\tfrac12\log_2(2\pi eQ)$. Table~\ref{tab:integer} and
+Figure~\ref{fig:rate} show the result: this single family follows $\astar(R)$ over the whole range
+of rates. The largest shortfall is $0.0154$ bits per weight, near $R=0.7$; it is below $10^{-3}$
+bits for $R>1.8$ and below $10^{-4}$ for $R>2.3$.
+
+\begin{table}[t]
+\centering
+\caption{Integer weights with mean square $Q$ (entropy-coded uniform quantisation):
+rate, capacity, and shortfall relative to the rate--capacity function.}
+\label{tab:integer}
+\begin{tabular}{rccccc}
+\toprule
+$Q$ & rate $R$ & capacity $\alpha_c$ & $\alpha_c/R$ & \% of $\astar(R)$ & rate lost (bits)\\
+\midrule
+\tabinput{data/tab_integer.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why scalar quantisation loses nothing here.} In rate--distortion theory with squared
+error, a uniform scalar quantiser with entropy coding needs $\tfrac12\log_2(\pi e/6)\approx0.25$
+bits per sample more than the optimum at high rate \citep{GishPierce1968}, because cubes fill
+space less efficiently than the cells of the best vector quantisers. Storage is a different task. What counts is whether
+at least one code vector lies in the solution space, and the expected number of code vectors in a
+region depends on the density of the code and the volume of the region, not on the shape of the
+cells (Figure~\ref{fig:schematic}). The replica calculation indicates that this first-moment
+estimate is exact once the grid is finer than the spread of the solutions, provided the code
+vectors are spread evenly over the directions of the sphere, as integer vectors of a given norm
+are. Coarse codes such as $\pm1$ weights fall short by a few per cent, and so do grids of bounded
+range. In this setting, then, nothing is gained by quantising weights jointly rather than one at
+a time; what matters is that the grid is not clipped and that the levels are entropy coded.
+
+\section{Exhaustive search on tiny networks}\label{sec:exact}
+
+For small networks the capacity can be measured without replica theory and without a learning
+rule, by trying every weight setting. Random patterns are added one at a time and the set of
+weight settings that classify all of them correctly is updated; $P^\ast$ is the number of patterns
+stored before the first one that cannot be added. The capacity is the $P$ at which half of the
+random sequences can still be stored, obtained from the distribution of $P^\ast$ over 200
+sequences (1000 where stated). Networks with up to $2^{25}\approx3\times10^7$ settings take a
+second or two per sequence at most, because the outputs for all settings can be assembled from
+small tables. The code was checked against a direct implementation on some 1800 small cases.
+
+\begin{table}[t]
+\centering
+\caption{Capacity per weight of single units with $N$ weights on $K$ levels, by exhaustive search,
+and the $N\to\infty$ theory of Table~\ref{tab:uniform}. The last column is Cover's exact result
+for real weights.}
+\label{tab:exactlevels}
+\begin{tabular}{lcccccc}
+\toprule
+ & $K=2$ & $3$ & $4$ & $8$ & $16$ & real\\
+\midrule
+\tabinput{data/tab_exact_levels.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Twenty-four bits of weight memory spent in five ways (single unit, exhaustive search).
+The last column is the $N\to\infty$ value of $\alpha_c/R$.}
+\label{tab:budget}
+\begin{tabular}{ccccccc}
+\toprule
+weights $N$ & levels $K$ & bits each & total bits & labels stored & stored per bit & theory\\
+\midrule
+\tabinput{data/tab_exact_budget.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Precision.} Table~\ref{tab:exactlevels} shows the capacity per weight rising with the
+number of levels towards Cover's two bits, and Table~\ref{tab:budget} shows the other side of the coin: with
+the total memory fixed at 24 bits, 24 one-bit weights store $20.8$ labels and six four-bit weights
+store $11.4$. The measured efficiencies exceed the asymptotic ones by $4$--$7\%$ for every $K$.
+The excess is a finite-size effect, known for $\pm1$ weights since the enumerations of
+\citet{KrauthOpper1989}, and it is the reason why the measured values lie above the asymptotic
+ceiling $\astar(R)/R$ in Figure~\ref{fig:exact}.
+
+\paragraph{Sparsity.} Table~\ref{tab:sparse} and Figure~\ref{fig:exact} test the prediction that
+sparse weights are more efficient. A unit with $N$ inputs and exactly $k$ non-zero weights $\pm1$
+has $\binom{N}{k}2^k$ settings. With 22.4 bits spent on three non-zero weights among 160 inputs
+the unit stores $21.8$ labels, more than the $20.9$ stored by 24 dense one-bit weights, which
+cost 24 bits.
+
+\begin{table}[t]
+\centering
+\caption{Sparse ternary units by exhaustive search: $N$ inputs, $k$ non-zero weights $\pm1$,
+total description length $B=\log_2\binom{N}{k}+k$ bits. First row: dense $\pm1$ weights.}
+\label{tab:sparse}
+\begin{tabular}{cccccc}
+\toprule
+inputs $N$ & non-zero $k$ & bits per weight & total bits $B$ & labels stored & stored per bit\\
+\midrule
+\tabinput{data/tab_exact_sparse.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth, height=6.6cm, xmode=log, log ticks with fixed point,
+  xlabel={bits per weight $R$}, ylabel={stored labels per bit of weight},
+  xmin=0.1, xmax=5, ymin=0.4, ymax=1.03, xtick={0.1,0.2,0.5,1,2,4},
+  tick label style={font=\small}, label style={font=\small},
+  legend style={font=\footnotesize, draw=none, fill=none, at={(0.02,0.03)}, anchor=south west}, legend cell align=left]
+\addplot[cbound, very thick] table[x=bits, y=eff] {data/volume_bound.dat};
+\addlegendentry{$\astar(R)/R$ \ ({$N\to\infty$})}
+\addplot[cint, thick, densely dashed] table[x=bits, y=eff] {data/integer.dat};
+\addlegendentry{integer weights, fixed norm ({$N\to\infty$})}
+\addplot[cexact, only marks, mark=triangle*, mark size=2.6pt] table[x=rate, y=eff] {data/exact_sparse.dat};
+\addlegendentry{exhaustive search: $k$ non-zero weights among $N$}
+\addplot[cgrid, only marks, mark=*, mark size=2.2pt] table[x=rate, y=perbit] {data/exact_budget.dat};
+\addlegendentry{exhaustive search: $K$ levels, 24 bits in total}
+\end{axis}
+\end{tikzpicture}
+\caption{Exhaustive search against theory. Each symbol is the exact capacity of a tiny unit
+(networks of 14 to 25 bits in total). The measured values follow the asymptotic curves with a
+finite-size excess of a few per cent.}
+\label{fig:exact}
+\end{figure}
+
+\paragraph{More than one unit.} For a network with hidden units Cover's limit no longer applies,
+and the ceiling that always holds is the counting bound $\alpha\le R$ of \eqref{eq:elementary}.
+Theory predicts that hidden units help: with $\pm1$ weights a committee machine with non-overlapping
+inputs has a replica-symmetric capacity of $0.92$ bits per weight for three hidden units and
+$0.95$ for many \citep{BarkaiHanselSompolinsky1992}, and the parity machine reaches the counting
+bound, $\alpha_c=1$, already with two hidden units \citep{BarkaiKanter1991}.
+Table~\ref{tab:arch} confirms both orderings at 24 weights. The gain of the committee machine
+over the single unit is $0.57\pm0.09$ labels, and the parity machines store 93--96\% of the 24
+labels that 24 bits can hold at all. Fully connected ReLU networks with $\pm1$ weights and no
+biases store \emph{less} than a single unit at this size: with so few units much of the memory is
+lost to the symmetry between hidden units and to the small number of inputs.
+
+\begin{table}[t]
+\centering
+\caption{Networks with 24 weights $\pm1$ (24 bits), by exhaustive search. Upper part: 1000
+sequences, the same patterns for all four networks; ``gain over unit'' is the mean difference
+in $P^\ast$ from the single unit, and ``theory'' the capacity per weight for $N\to\infty$. Lower
+part: fully connected ReLU networks without biases, 200 sequences.}
+\label{tab:arch}
+\small
+\begin{tabular}{lcccc}
+\toprule
+network & labels stored & per weight & gain over unit & theory\\
+\midrule
+\tabinput{data/tab_exact_arch.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What training reaches}\label{sec:train}
+
+Capacity says that a solution exists; it does not say that a learning rule finds it. We
+measured the load that training reaches on a single unit with $N=1000$ weights and on two small
+ReLU networks without biases: one hidden layer (100--25--1, 2525 weights) and two hidden layers
+(40--40--40--1, 3240 weights). Every weight of every layer is restricted to $K$ equally spaced
+levels in $[-1,1]$, multiplied by a fixed factor $1/\sqrt{\text{fan-in}}$; there are no other
+parameters, so a network occupies exactly $W\log_2K$ bits. Three rules were used.
+\begin{description}[leftmargin=1.2em,itemsep=1pt,font=\normalfont\itshape]
+\item[Straight-through.] Each weight has a real latent value in $[-1,1]$; the forward pass uses
+the nearest level and the gradient is applied to the latent value as if rounding were the identity
+\citep{BengioLeonardCourville2013,CourbariauxBengioDavid2015}. The loss is a hinge loss whose
+margin is $0.1$ times the root-mean-square output; Adam with batches of 50 patterns and a step
+size that decays linearly to zero.
+\item[Annealed quantiser.] The forward pass uses a smooth staircase of the latent value, the mean
+of a discretised Gaussian of width $\tau$ level spacings centred on it, and $\tau$ shrinks
+geometrically from $1$ to $0.05$ during training, so that the network starts as one with real
+weights and ends as the $K$-level one. This follows the idea of soft-to-hard quantisation
+\citep{AgustssonEtAl2017}; gradients are exact, the loss is the same, and the step size is constant.
+\item[Reinforcement rule.] For $\pm1$ weights on a single unit: a perceptron rule on the latent
+values in which misclassified patterns move all latent weights, while patterns that are
+classified correctly by a small margin only push latent weights further in the direction of
+their present sign. This is modelled on the rule of \citet{BaldassiEtAl2007}, which those authors
+report to store almost $0.7$ bits per weight.
+\end{description}
+In every case the network that is tested is the hard $K$-level one, and a run succeeds when it
+classifies all $P$ patterns correctly within 1000 epochs. The load reached by a rule is the load
+at which half of the runs succeed, located by bisection with four runs per load on fresh random
+patterns. The best step size differs between rules, networks and precisions, so every
+configuration was run at several step sizes of the series $0.0003$, $0.001$, $0.003$, $0.01$,
+$0.03$, $0.1$: first at three neighbouring ones, then at further ones on the side of the best for
+as long as the best lay at the end of the range tried; Appendix~\ref{app:sens} lists all of
+them. Picking the best of several noisy measurements flatters the result. The best entry for
+every network and precision was therefore measured a second time, with other random patterns
+and initial weights. This repeat does not depend on the data that decided the rule and the step
+size, and it is the value we quote.
+
+Three references separate the effect of the precision from that of the rule. Grids of $64$,
+$256$ and $2^{16}$ levels were trained with the straight-through rule. Unbounded 32-bit
+floating-point weights were trained with the same rule, loss and budget; without rounding and
+clipping the rule is plain gradient descent. Finally, 32-bit weights were trained with a logistic
+loss and a constant step size for 3000 epochs, which we call ordinary training.
+
+\begin{table}[tp]
+\centering
+\caption{Load reached by training: bits stored per weight at which half the runs reach zero
+errors. The three columns of rules give each rule at its best step size. ``Repeat'' is a second
+measurement of the best of them with other random patterns and initial weights; it does not
+depend on the data that decided the rule and the step size, and it is the value quoted in the
+text and plotted in Figure~\ref{fig:trained}. The last column divides it by the bits per weight.
+Theory is the zero-entropy capacity of Table~\ref{tab:uniform}; for real weights the single
+unit's limit is Cover's. Grids of 64 levels and more were trained with the straight-through rule
+only. The rows marked ``float'' are unbounded 32-bit floating-point weights, trained with the
+straight-through rule (without rounding it is plain gradient descent with the same loss and
+budget) and in the ordinary way\nOrdinaryNote.}
+\label{tab:trained}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+network & $K$ & bits & straight- & annealed & reinforce- & repeat & theory & repeat,\\
+ & & & through & quantiser & ment rule & of best & & per bit\\
+\midrule
+\tabinput{data/tab_trained.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=0.5\textwidth, height=6.6cm, tick label style={font=\small}, label style={font=\small},
+  legend style={font=\footnotesize, draw=none, fill=none}, legend cell align=left,
+  xmode=log, log basis x=2, xmin=0.8, xmax=40, xtick={1,2,4,8,16,32}, xticklabels={1,2,4,8,16,32},
+  xlabel={bits per weight}]
+\nextgroupplot[title={\small per weight}, ylabel={bits stored per weight}, ymin=0, ymax=3.2,
+  legend pos=north west]
+\addplot[black!45, dotted, thick, forget plot] coordinates {(0.8,2) (40,2)};
+\addplot[cbound, very thick, mark=*, mark size=1.4pt] table[x=bits, y=alpha,
+  restrict x to domain=0:3.1] {data/uniform.dat};
+\addlegendentry{single unit, capacity}
+\addplot[cint, thick, mark=square*, mark size=1.8pt] table[x=bits, y=load] {data/trained_unit.dat};
+\addlegendentry{single unit, trained}
+\addplot[cgrid, thick, mark=triangle*, mark size=2.2pt] table[x=bits, y=load] {data/trained_h1.dat};
+\addlegendentry{one hidden layer}
+\addplot[cexact, thick, mark=diamond*, mark size=2.4pt] table[x=bits, y=load] {data/trained_h2.dat};
+\addlegendentry{two hidden layers}
+\addplot[cint, only marks, mark=square*, mark size=1.8pt, forget plot] table[x=bits, y=rule] {data/trained_float_unit.dat};
+\addplot[cgrid, only marks, mark=triangle*, mark size=2.2pt, forget plot] table[x=bits, y=rule] {data/trained_float_h1.dat};
+\addplot[cexact, only marks, mark=diamond*, mark size=2.4pt, forget plot] table[x=bits, y=rule] {data/trained_float_h2.dat};
+\addplot[cint, only marks, mark=square, mark size=1.8pt, forget plot] table[x=bits, y=ordinary] {data/trained_float_unit.dat};
+\addplot[cgrid, only marks, mark=triangle, mark size=2.2pt, forget plot] table[x=bits, y=ordinary] {data/trained_float_h1.dat};
+\addplot[cexact, only marks, mark=diamond, mark size=2.4pt, forget plot] table[x=bits, y=ordinary] {data/trained_float_h2.dat};
+\nextgroupplot[title={\small per bit of weight}, ylabel={stored bits per bit of weight}, ymin=0, ymax=0.9]
+\addplot[cbound, very thick, mark=*, mark size=1.4pt] table[x=bits, y expr=\thisrow{alpha}/\thisrow{bits},
+  restrict x to domain=0:3.1] {data/uniform.dat};
+\addplot[cint, thick, mark=square*, mark size=1.8pt] table[x=bits, y expr=\thisrow{load}/\thisrow{bits}] {data/trained_unit.dat};
+\addplot[cgrid, thick, mark=triangle*, mark size=2.2pt] table[x=bits, y expr=\thisrow{load}/\thisrow{bits}] {data/trained_h1.dat};
+\addplot[cexact, thick, mark=diamond*, mark size=2.4pt] table[x=bits, y expr=\thisrow{load}/\thisrow{bits}] {data/trained_h2.dat};
+\addplot[cint, only marks, mark=square*, mark size=1.8pt] table[x=bits, y expr=\thisrow{rule}/32] {data/trained_float_unit.dat};
+\addplot[cgrid, only marks, mark=triangle*, mark size=2.2pt] table[x=bits, y expr=\thisrow{rule}/32] {data/trained_float_h1.dat};
+\addplot[cexact, only marks, mark=diamond*, mark size=2.4pt] table[x=bits, y expr=\thisrow{rule}/32] {data/trained_float_h2.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Load reached by training as a function of the precision of the weights (best rule and
+step size, repeat measurement of Table~\ref{tab:trained}; $K=2$ to $2^{16}$ levels, and 32-bit
+floating-point weights at the right). Left: bits
+stored per weight; the dotted line is Cover's limit for a single unit, and the open symbols are
+32-bit weights trained in the ordinary way. Right: the same divided by the number of bits per
+weight. The capacity of the single unit is that of Table~\ref{tab:uniform}.}
+\label{fig:trained}
+\end{figure}
+
+Table~\ref{tab:trained} and Figure~\ref{fig:trained} give the results.
+
+\paragraph{Single unit.} The best rule reaches \nUnitFracLo--\nUnitFracHi\% of the theoretical
+capacity for $2$ to $16$ levels, so the ordering predicted by the theory survives training: the
+stored bits per bit of weight are \nUnitBits{} for $K=\nUnitLevels$, against \nUnitTheoryBits{} in
+theory. Which rule is best depends on the precision. Plain straight-through training is weakest
+for $\pm1$ weights, where it reaches \nUnitSteFracLo\% of the capacity, and improves as the grid
+becomes finer (\nUnitSteFracHi\% at 16 levels). The annealed quantiser is clearly better on
+coarse grids, by a margin that shrinks as the grid becomes finer and is within the scatter of
+the measurement at 16 levels. For $\pm1$ weights the reinforcement rule does a little better
+still, at \nUnitKTwo{} bits per weight, in line with the value of almost $0.7$ that
+\citet{BaldassiEtAl2007} report for their rule. With four times the number of epochs it reaches
+$0.74$ (Appendix~\ref{app:sens}).
+
+From 64 levels on the trained load no longer grows. It is \nUnitKSixtyFour{}, \nUnitKTwoFiftySix{}
+and \nUnitKFine{} bits per weight for $64$, $256$ and $2^{16}$ levels and \nUnitFloatRule{} for
+unbounded floating-point weights under the same rule.
+The capacity also levels off there, but at Cover's two bits, which linear programming does reach
+(with $N=300$ real weights half of the random problems are solvable at $\alpha=2$). The trained
+load is \nUnitFineFracLo--\nUnitFineFracHi\% of the capacity for every grid from 16 levels
+upwards and for unbounded weights under the same rule: the shortfall belongs to the rule, not
+to the precision. Ordinary training of 32-bit weights does better and reaches \nFloatUnit{} bits
+per weight, \nFloatUnitFrac\% of Cover's limit, at the largest step size of the series. For the
+single unit the conclusion of the theory thus carries over to training: with six bits per weight
+the rule stores as much as it does with unbounded weights, and
+\nUnitSixtyFourOverFloat\% of what ordinary training reaches.
+
+\paragraph{Networks with hidden layers.} For these networks there is no capacity to compare
+with, and the loads depend far more on the step size (Appendix~\ref{app:sens}). With that
+caution, three things can be read from Table~\ref{tab:trained} and Figure~\ref{fig:trained}.
+
+First, real weights store more than two bits. Ordinary training of 32-bit weights reaches
+\nFloatHone{} and \nFloatHtwo{} bits per weight in the networks with one and two hidden layers.
+Cover's limit is a limit for a single unit.
+
+Second, eight bits come close to floating-point weights trained with the same rule. Under the
+straight-through rule the network with one hidden
+layer stores \nHoneKSixtyFour{}, \nHoneKTwoFiftySix{} and \nHoneKFine{} bits per weight with $64$,
+$256$ and $2^{16}$ levels, and \nHoneFloatRule{} with unbounded floating-point weights; the
+network with two hidden layers stores \nHtwoKSixtyFour{}, \nHtwoKTwoFiftySix{}, \nHtwoKFine{} and
+\nHtwoFloatRule{}. Six bits per weight thus give \nHoneKSixtyFourOverRule\% and
+\nHtwoKSixtyFourOverRule\% of what the same rule reaches without any quantisation, eight bits
+\nHoneKTwoFiftySixOverRule\% and \nHtwoKTwoFiftySixOverRule\%, and sixteen bits
+\nHoneKFineOverRule\% and \nHtwoKFineOverRule\%; the last tenth may be the price of confining
+the weights to a fixed range rather than of the grid. Most of the distance between these
+networks and ordinarily trained ones therefore comes from the rule and not from the grid, and
+the number of epochs accounts for little of it (Appendix~\ref{app:sens}).
+
+Third, coarse grids store much less than in a single unit, and the load grows in proportion to
+the precision. With $\pm1$ weights the two networks reach \nHoneKTwo{} and \nHtwoKTwo{} bits per
+weight, against \nUnitKTwo{} for the single unit. Per bit of weight they store \nHoneBits{} (one
+hidden layer) and \nHtwoBits{} (two hidden layers) for $K=\nHoneLevels$, and with 64 levels
+\nHoneKSixtyFourBit{} and \nHtwoKSixtyFourBit{} respectively. Each further bit of precision thus
+adds roughly the same amount to the load, until the load approaches that of unbounded weights
+at six to eight bits. The steep fall of the stored bits per bit of weight, which theory predicts for the single
+unit and training reproduces there, is absent (Figure~\ref{fig:trained}, right): under these
+rules a bit of memory stores about as much whether it is spent on a further $\pm1$ weight or on
+more precision for the weights there are, up to about four bits per weight in the network with
+one hidden layer and eight in the network with two.
+
+These experiments cannot tell whether the low loads of the coarse networks are a property of
+the networks or of the training rules. The counting bound allows $\pm1$ weights to store up to
+one bit per weight, and tree-structured networks come close to it (Table~\ref{tab:arch}), but
+the capacity of fully connected ReLU networks with few levels is not known, and exhaustive
+search is possible only at sizes where such networks are poor (Table~\ref{tab:arch}).
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{The original question.} Is it true that a weight can store only two bits, so that two
+bits of precision are enough? For a single threshold unit storing random labels, three statements
+replace this one. (1)~Two bits per weight is a ceiling that no precision reaches;
+$R$ bits of precision store at most $\astar(R)<\min(R,2)$ bits. (2)~Two bits of precision store
+$1.36$--$1.39$ bits, $68$--$70\%$ of the ceiling; four bits store $91$--$93\%$, six bits $98\%$, and
+by \eqref{eq:asympt} every further bit halves what is left. Precision beyond five or six bits is
+wasted as memory, but two bits are not yet enough to use the weight fully. (3)~Counted per
+bit of memory rather than per weight, the ordering is reversed: one-bit weights hold $0.83$ bits
+per bit, two-bit weights $0.68$, 32-bit weights at most $1/16$, and sparse weights that cost less
+than a bit each hold more than any of them. Which of the two counts matters depends on what is
+scarce: for a fixed number of connections precision helps up to five or six bits; for a fixed
+amount of memory, more and coarser (or sparser) weights are better.
+
+\paragraph{More than one unit.} For networks with hidden units Cover's limit does not hold;
+the general ceiling is the counting bound, one stored bit per bit of weight. Parity
+machines reach it, committee machines come close, and both orderings are visible already at 24
+weights (Table~\ref{tab:arch}). The trained ReLU networks with 32-bit weights stored
+\nFloatHone{} and \nFloatHtwo{} bits per weight, and on grids their load grew roughly in
+proportion to the number of bits per weight up to at least four bits
+(Table~\ref{tab:trained}), so that the load per bit of memory stayed nearly constant where the
+single unit's falls by nearly half between one and four bits. For such networks there is no theory of the kind given here for
+the single unit. What the experiments show is that precision up to about six bits is not wasted
+in them in the way it is in a single unit, at least for the training rules we used.
+
+\paragraph{Measurements on language models.} Empirical estimates of how much trained language
+models memorise are of the same order as these numbers: about two bits per parameter, also
+when the parameters are quantised to eight bits \citep{AllenZhuLi2024}, and about $3.6$ bits per
+parameter for models of the GPT family \citep{MorrisEtAl2025}. The second figure exceeds Cover's two
+bits, which is possible for a multilayer network, and both are far below the 16 or 32 bits spent
+per parameter. Our experiments are too small, and the task too artificial, to say more than
+that the orders of magnitude agree. The same caution applies to the report that ternary, 2-bit
+and 3-bit weights give language models similar trade-offs between size and accuracy, better than
+those of 1-bit and 4-bit weights \citep{LiuEtAl2025ParetoQ}; this resembles the trained
+efficiency of our small networks (Figure~\ref{fig:trained}), which changes little over that
+range, more than the falling theoretical curve of the single unit.
+
+\section{Status of the results and limitations}\label{sec:status}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{Proved.} Proposition~\ref{prop:rate}, given the theorem of
+\citet{ShcherbinaTirozzi2003} on the Gardner volume. For the cube it is the result of
+\citet{AltschulerTikhomirov2024}; the extension to arbitrary codes needs no new idea. The
+expansions \eqref{eq:asympt} are elementary and agree with the numerical evaluation of
+\eqref{eq:gardner}.
+\item \emph{Replica calculations.} Everything in Section~\ref{sec:scalar}. The zero-entropy
+criterion is believed to be exact for $\pm1$ weights and has been proved under numerical
+hypotheses \citep{DingSun2019,Huang2024}; for the other codes it is an assumption. Two checks
+support it: the capacities never exceed the rigorous bound $\astar(R)$, which they approach to
+within $10^{-5}$ bits, and exhaustive search shows the same finite-size excess for all $K$. The
+attribution of the losses of $K$-level weights to unequal use of the levels and to the bounded
+range rests on the same calculation.
+\item \emph{Exhaustive search.} Exact for the sizes used, but those sizes are tiny and the
+extrapolation to large $N$ is not controlled; only orderings and rough magnitudes should be read
+from Section~\ref{sec:exact}.
+\item \emph{Training.} The loads in Section~\ref{sec:train} are lower bounds on what training
+can reach. They depend on the rule, on its step size, on the training budget and on the size
+of the network (Appendix~\ref{app:sens}); each is located with four runs per load and measured
+twice, the two measurements differing by a few per cent on average and by up to a quarter, and
+the networks are small. The step size was searched in the same way for every precision, but other
+settings (the margin of the loss, the batch size, the annealing schedule) were fixed once, and
+the comparison between precisions is fair only in so far as they suit all precisions equally.
+\item \emph{The task.} Random labels, random Gaussian inputs and zero errors. Real tasks have
+structure, tolerate errors and reward generalisation; none of this is addressed. In particular,
+the efficiency of sparse codes at low rates comes with a low capacity per weight, and uses many
+inputs.
+\end{itemize}
+
+\appendix
+\section{Replica formulas and numerical methods}\label{app:replica}
+
+For weights restricted to a level set $L$, the replicated partition function is evaluated with
+the overlaps $q_{ab}=N^{-1}\sum_i w_i^aw_i^b$ between replicas and the squared norm
+$Q=N^{-1}\sum_i (w_i^a)^2$. In the replica-symmetric ansatz this gives \eqref{eq:rs}, where $\hat q$
+is conjugate to $q$ and $A$ combines the conjugate of $Q$ with $-\hat q/2$. The saddle-point
+equations are
+\begin{equation}
+Q=\int\!Dz\,\langle w^2\rangle_z,\qquad q=\int\!Dz\,\langle w\rangle_z^2,\qquad
+\hat q=-\frac{2\alpha}{Q}\,G'\!\Bigl(\frac qQ\Bigr),\qquad
+A=-\frac{\hat q}{2}\Bigl(1-\frac qQ\Bigr),
+\end{equation}
+with $G(r)=\int Dt\,\ln H\bigl(t\sqrt{r/(1-r)}\bigr)$ and $\langle\cdot\rangle_z$ the average over
+$w\in L$ with weight $\exp(Aw^2+z\sqrt{\hat q}\,w)$. The last equation expresses stationarity with
+respect to $Q$ and is used for the $K$-level codes; for sparse ternary and integer weights $Q$ is
+prescribed and $A$ is determined by the first equation instead. At zero load \eqref{eq:rs}
+reduces to the logarithm of the number of code vectors, which is how the rate $R(Q)$ is computed.
+
+If the levels are the integers and the sum over $w$ in \eqref{eq:rs} is replaced by an integral,
+the integrals over $z$ are Gaussian and the extremum over $A$ and $\hat q$ gives
+\begin{equation}
+s=\tfrac12\ln(1-r)+\frac{r}{2(1-r)}+\alpha G(r)+\tfrac12\ln(2\pi eQ),\qquad r=q/Q .
+\end{equation}
+The first three terms are the functional of \eqref{eq:gardner}, and the last is the logarithm of
+the number of integer vectors per weight on the sphere of radius $\sqrt{QN}$ when $Q$ is large.
+Hence $s=(R-v(\alpha))\ln2$: within the replica-symmetric ansatz the entropy of a fine grid
+vanishes exactly on the curve $\astar(R)$. The shortfall in Table~\ref{tab:integer} is the
+difference between the sum and the integral, which decays rapidly as the grid becomes finer.
+
+The Gaussian integrals over $t$ are computed by composite Gauss--Legendre quadrature refined
+near the origin and those over $z$ on a uniform grid fine enough to resolve the switching between
+levels. The equations are solved by one-dimensional root finding in $\hat q$. Checks: $\pm1$
+weights give $0.8331$; the free ternary code coincides with the best sparse ternary code
+($p=0.63$, $\alpha_c=1.1745$), the result of \citet{BoutenKomodaSerneels1990}; the entropy at zero
+load equals the rate; enlarging the range of integers or refining the grids does not change the
+digits shown. A second solver, written independently with a different parametrisation of the
+saddle point, reproduces the capacities for two, three and five levels to four digits and gives
+$0.590$ for weights in $\{0,1\}$, the value of \citet{GutfreundStein1990}.
+
+\section{Details of the training experiments}\label{app:train}
+
+\paragraph{Task and networks.} Each run draws $P$ fresh patterns with independent standard Gaussian
+components and independent labels $\pm1$. The networks are fully connected and have no biases;
+hidden units are rectified linear, and the network answers $+1$ if its output is positive and
+$-1$ otherwise. A weight is $q(v)/\sqrt{n}$, where $n$ is the number of inputs of the unit, $v$ a
+real latent value and $q(v)$ the nearest of the $K$ levels $-1,-1+\tfrac{2}{K-1},\dots,1$. Latent
+values start uniformly distributed in $[-1,1]$.
+
+\paragraph{Rules.} The loss of a batch is the mean over its patterns of $\max(0,\kappa\bar s-y s)$,
+where $s$ is the output, $\bar s$ the root-mean-square output over the batch (treated as a
+constant) and $\kappa=0.1$. Straight-through training and the annealed quantiser use Adam with
+its usual constants and batches of 50 patterns. In straight-through training the step size
+decays linearly to zero and latent values are clipped to $[-1,1]$; with the annealed quantiser
+the step size is constant, the width $\tau$ of the staircase falls geometrically from $1$ to
+$0.05$ level spacings, and latent values are clipped to $[-1.2,1.2]$. The reinforcement rule uses
+batches of 8 patterns and no optimiser: a misclassified pattern moves the latent weights along
+its gradient, a pattern that is correct with margin below $\kappa\bar s$ does so with probability
+$0.3$ and only for those weights that move away from their decision boundary, and every such step
+is normalised to a root-mean-square size equal to the step size. The 32-bit
+networks have standard normal initial values and no clipping. As a reference for the
+straight-through rule they are trained exactly as the $K$-level networks, without the rounding;
+in ordinary training they are trained with the logistic loss and a constant step size for 3000
+epochs.
+
+\paragraph{Measurement.} The hard $K$-level network is tested on all $P$ patterns at the start of
+every epoch, and a run succeeds as soon as it makes no error. A load counts as reached if at
+least two of four runs succeed. For each configuration the load is multiplied or divided by
+$1.25$ until this outcome changes, and the interval is then halved three times on a logarithmic
+scale; the reported load is the geometric mean of the last interval, whose ends differ by less
+than $3\%$. Runs at the same load use the same patterns for all rules and step sizes. The outcome
+of four runs is itself random near the transition, and the repeats of Table~\ref{tab:trained}
+show by how much. They differ from the first measurement by between \nRepUnitLo\% and
+\nRepUnitHi\% for the single unit, between \nRepHoneLo\% and \nRepHoneHi\% for the network with
+one hidden layer and between \nRepHtwoLo\% and \nRepHtwoHi\% for the network with two. The mean
+differences are \nRepUnitMean\%, \nRepHoneMean\% and \nRepHtwoMean\%; a negative mean is the
+bias of having chosen the best of several noisy values. Differences of this size between two
+entries of a table mean little.
+As a check on the
+bookkeeping, the weights of networks that passed the test were captured in 20 runs covering the
+three rules, the three networks and grids from $2$ to $2^{16}$ levels; in every case they lay on
+the $K$ levels and an independent recount of the errors in double precision gave zero.
+
+\section{Sensitivity of the trained loads}\label{app:sens}
+
+\begin{table}[tp]
+\centering
+\caption{Straight-through rule: load reached (bits per weight) at each step size. The best, in
+bold, is the value used in Table~\ref{tab:trained}; empty cells were not run. In every row the
+search was continued until the best value had a lower one on either side. ``float'': unbounded
+32-bit weights trained with the same rule.}
+\label{tab:stepsste}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+network & $K$ & $0.0003$ & $0.001$ & $0.003$ & $0.01$ & $0.03$ & $0.1$\\
+\midrule
+\tabinput{data/tab_steps_ste.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\caption{Annealed quantiser: load reached at each step size, as in Table~\ref{tab:stepsste}.}
+\label{tab:stepsanneal}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+network & $K$ & $0.0003$ & $0.001$ & $0.003$ & $0.01$ & $0.03$ & $0.1$\\
+\midrule
+\tabinput{data/tab_steps_anneal.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\caption{Reinforcement rule, and ordinary training of 32-bit floating-point weights (logistic
+loss, Adam with a constant step size, 3000 epochs): load reached at each step size, as in
+Table~\ref{tab:stepsste}. For the single unit the best value of ordinary training lies at the
+end of the series.}
+\label{tab:stepsother}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+network & rule & $0.0003$ & $0.001$ & $0.003$ & $0.01$ & $0.03$ & $0.1$\\
+\midrule
+\tabinput{data/tab_steps_other.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\caption{Training budget and network size. Each row repeats one configuration with four times
+the number of epochs or with a different network size. ``Main exp.'' is the load reached
+at the same step size with 1000 epochs by the single unit with $N=1000$ or the network of
+Table~\ref{tab:trained}; where that measurement was repeated both values are given.}
+\label{tab:sens}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lclcccc}
+\toprule
+network & $K$ & rule & step & epochs & main exp. & this run\\
+\midrule
+\tabinput{data/tab_sensitivity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\caption{Two controls with 3000 epochs. First row: the recipe of ordinary training applied to
+weights on 256 levels in $[-1,1]$ through the straight-through rule. Other rows: the
+straight-through rule of the main experiment with three times the number of epochs. The last
+column gives the load each is compared with (for 1000 epochs, the two measurements of
+Table~\ref{tab:trained}).}
+\label{tab:controls}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllccl}
+\toprule
+network & weights & loss & step & load & compared with\\
+\midrule
+\tabinput{data/tab_controls.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Tables~\ref{tab:stepsste}--\ref{tab:stepsother} list the load reached at every step size that
+was run, and Table~\ref{tab:sens} repeats some configurations with a larger training budget and
+with networks of other sizes.
+
+\paragraph{Step size.} For the single unit under the straight-through rule the step size matters
+little: the entries of a row of Table~\ref{tab:stepsste} differ by ten per cent at most. The annealed
+quantiser is more sensitive and wants larger steps on coarse grids than on fine ones
+(Table~\ref{tab:stepsanneal}). In the networks with hidden layers the step size matters a great
+deal. With 256 levels the network with two hidden layers reaches $0.44$ bits per weight at step
+size $0.03$, $1.01$ at $0.01$, $1.84$ at $0.003$ and $1.72$ at $0.001$. Unbounded floating-point
+weights under the same rule give $0.61$, $1.28$, $2.02$ and $1.31$, so this sensitivity belongs to
+the network and the rule and not to the quantisation. On coarse grids the best step size is
+larger, and small steps are much worse: with $\pm1$ weights and one hidden layer the annealed
+quantiser reaches $0.40$ at step size $0.03$ ($0.30$ when repeated) and $0.18$ at $0.003$. A latent value has to travel
+a distance of the order of the level spacing $2/(K-1)$ before the weight changes, so a coarse
+grid needs large steps, while these networks train best with small ones. This conflict may be
+one reason why coarse grids do badly in them; we have not tested it.
+
+\paragraph{Budget and size.} Table~\ref{tab:sens} repeats eight configurations. In the single
+unit, four times the number of epochs raises the load reached by the annealed quantiser from
+$0.65$ to $0.70$ bits per weight for $K=2$ and leaves it at $1.10$ for $K=4$ ($1.15$ and $1.10$
+in the two measurements with 1000 epochs); it raises that of the reinforcement rule from $0.69$
+and $0.68$ to $0.74$, which is 89\% of the capacity of $\pm1$ weights. In the
+networks with hidden layers and $\pm1$ weights the longer runs give $0.37$ and $0.22$ bits per
+weight, within the range of the two measurements with 1000 epochs ($0.40$ and $0.30$ with one
+hidden layer, $0.22$ and $0.22$ with two). The budget of 1000 epochs is therefore not what
+limits these rules by much (a longer run of the annealed quantiser also anneals more slowly).
+The size of the network matters about as much. A single unit with 250 or with 4000 weights
+reaches $0.61$ bits per weight where the unit with 1000 weights reaches $0.65$, and a network
+with one hidden layer of about twice the size (150--36--1, 5436 weights) stores $0.32$ bits per
+weight, again within the range of the two measurements of the smaller one. The loads of
+Table~\ref{tab:trained} are specific to the sizes and the budget used, to within some
+$10$--$20\%$; they are not estimates of a large-network limit.
+
+\paragraph{Loss and budget of the references.} Table~\ref{tab:controls} reports two controls on
+the comparison with floating-point weights. With three times the number of epochs the
+straight-through rule stores \nCtlHoneGridLong{} bits per weight in the network with one hidden
+layer and 256 levels (\nCtlHoneGridShort{} in the two measurements with 1000 epochs) and
+\nCtlHoneFloatLong{} with unbounded floating-point weights (\nCtlHoneFloatShort); in the network
+with two hidden layers it stores \nCtlHtwoGridLong{} (\nCtlHtwoGridShort) and
+\nCtlHtwoFloatLong{} (\nCtlHtwoFloatShort). Relative to the mean of the two shorter measurements
+the longer runs change the load by between \nCtlGainLo\% and \nCtlGainHi\%. Even the longer
+runs stay far below ordinary training (\nFloatHone{} and \nFloatHtwo{} bits per weight), so the
+number of epochs is not the main thing that separates these networks from ordinarily trained
+ones. Under this rule a
+grid of 256 levels reaches \nCtlHoneRatioShort\% of the load of floating-point weights with 1000
+epochs and \nCtlHoneRatioLong\% with 3000 in the network with one hidden layer, and
+\nCtlHtwoRatioShort\% and \nCtlHtwoRatioLong\% in the network with two. What separates both from
+ordinary training is the loss and the schedule of the step size. But
+the recipe of ordinary training cannot simply be applied to a grid. With the logistic loss and
+weights confined to $[-1,1]$, the network with one hidden layer and 256 levels stored only $0.11$
+bits per weight, where floating-point weights store $2.58$ under the same recipe. A plausible
+reason is that bounded weights cannot grow to sharpen the logistic loss, so that patterns which
+are already classified correctly keep pulling on the weights. The hinge loss with a margin tied
+to the scale of the output, which the $K$-level networks use, does not have this problem.
+Whether a loss better suited to bounded weights would close the gap to ordinary training we did
+not examine.
+
+\section{Reproducibility}
+
+\begin{sloppypar}
+All numbers in the tables and figures are produced by the scripts in the public repository
+\url{https://github.com/petfold/quantiseweights}, which also holds the source of this note:
+\repofile{rate_capacity.py}{rate\_capacity.py} and \repofile{capacity_vs_precision.py}{capacity\_vs\_precision.py} (Sections~\ref{sec:rate} and
+\ref{sec:scalar}), \repofile{multilayer_capacity.py}{multilayer\_capacity.py} (committee machines),
+\repofile{exact_capacity.py}{exact\_capacity.py} and \repofile{exact_sparse.py}{exact\_sparse.py} (Section~\ref{sec:exact}),
+\repofile{train_capacity.py}{train\_capacity.py}, \repofile{train_replicates.py}{train\_replicates.py}, \repofile{train_sensitivity.py}{train\_sensitivity.py},
+\repofile{train_controls.py}{train\_controls.py} and \repofile{verify_solutions.py}{verify\_solutions.py} (Section~\ref{sec:train} and
+Appendices~\ref{app:train} and~\ref{app:sens}), and
+\repofile{paper/make_data.py}{paper/make\_data.py}, which converts their output into the files read by this document.
+They use Python with NumPy and SciPy only; the raw output of the runs reported here is in the
+folder \href{\repourl/tree/main/results}{\texttt{results}} of the repository.
+\end{sloppypar}
+
+\clearpage
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,157 @@
+float single unit, exact (linear programming): fraction of random problems solvable
+   alpha=1.8: 1.00   alpha=1.9: 0.95   alpha=1.95: 0.85   alpha=2.0: 0.45   alpha=2.05: 0.35   alpha=2.1: 0.10   alpha=2.2: 0.00
+single unit [1000, 1] (1000 weights), 2 levels, ste
+   ste K=2  [1000, 1]  alpha=0.450  solved 3/4  (median errors left 0)
+   ste K=2  [1000, 1]  alpha=0.562  solved 0/4  (median errors left 13)
+   ste K=2  [1000, 1]  alpha=0.503  solved 0/4  (median errors left 6)
+   ste K=2  [1000, 1]  alpha=0.476  solved 0/4  (median errors left 5)
+   ste K=2  [1000, 1]  alpha=0.463  solved 0/4  (median errors left 2)
+   => capacity 0.456 bits per weight  [0.450, 0.463]   = 0.456 per bit of precision   (0.3 min)
+single unit [1000, 1] (1000 weights), 2 levels, anneal
+   anneal K=2  [1000, 1]  alpha=0.660  solved 0/4  (median errors left 4)
+   anneal K=2  [1000, 1]  alpha=0.528  solved 4/4  (median errors left 0)
+   anneal K=2  [1000, 1]  alpha=0.590  solved 4/4  (median errors left 0)
+   anneal K=2  [1000, 1]  alpha=0.624  solved 4/4  (median errors left 0)
+   anneal K=2  [1000, 1]  alpha=0.642  solved 3/4  (median errors left 0)
+   => capacity 0.651 bits per weight  [0.642, 0.660]   = 0.651 per bit of precision   (0.3 min)
+single unit [1000, 1] (1000 weights), 2 levels, sbpi
+   sbpi K=2  [1000, 1]  alpha=0.700  solved 0/4  (median errors left 1)
+   sbpi K=2  [1000, 1]  alpha=0.560  solved 4/4  (median errors left 0)
+   sbpi K=2  [1000, 1]  alpha=0.626  solved 4/4  (median errors left 0)
+   sbpi K=2  [1000, 1]  alpha=0.662  solved 4/4  (median errors left 0)
+   sbpi K=2  [1000, 1]  alpha=0.681  solved 4/4  (median errors left 0)
+   => capacity 0.690 bits per weight  [0.681, 0.700]   = 0.690 per bit of precision   (0.2 min)
+single unit [1000, 1] (1000 weights), 3 levels, ste
+   ste K=3  [1000, 1]  alpha=0.600  solved 3/4  (median errors left 0)
+   ste K=3  [1000, 1]  alpha=0.750  solved 0/4  (median errors left 14)
+   ste K=3  [1000, 1]  alpha=0.671  solved 0/4  (median errors left 5)
+   ste K=3  [1000, 1]  alpha=0.635  solved 1/4  (median errors left 2)
+   ste K=3  [1000, 1]  alpha=0.617  solved 2/4  (median errors left 0)
+   => capacity 0.626 bits per weight  [0.617, 0.635]   = 0.395 per bit of precision   (0.7 min)
+single unit [1000, 1] (1000 weights), 3 levels, anneal
+   anneal K=3  [1000, 1]  alpha=0.920  solved 4/4  (median errors left 0)
+   anneal K=3  [1000, 1]  alpha=1.150  solved 0/4  (median errors left 42)
+   anneal K=3  [1000, 1]  alpha=1.029  solved 0/4  (median errors left 8)
+   anneal K=3  [1000, 1]  alpha=0.973  solved 2/4  (median errors left 1)
+   anneal K=3  [1000, 1]  alpha=1.001  solved 0/4  (median errors left 10)
+   => capacity 0.987 bits per weight  [0.973, 1.001]   = 0.623 per bit of precision   (1.2 min)
+single unit [1000, 1] (1000 weights), 4 levels, ste
+   ste K=4  [1000, 1]  alpha=0.700  solved 0/4  (median errors left 4)
+   ste K=4  [1000, 1]  alpha=0.560  solved 4/4  (median errors left 0)
+   ste K=4  [1000, 1]  alpha=0.626  solved 4/4  (median errors left 0)
+   ste K=4  [1000, 1]  alpha=0.662  solved 2/4  (median errors left 0)
+   ste K=4  [1000, 1]  alpha=0.681  solved 3/4  (median errors left 0)
+   => capacity 0.690 bits per weight  [0.681, 0.700]   = 0.345 per bit of precision   (0.6 min)
+single unit [1000, 1] (1000 weights), 4 levels, anneal
+   anneal K=4  [1000, 1]  alpha=1.100  solved 3/4  (median errors left 0)
+   anneal K=4  [1000, 1]  alpha=1.375  solved 0/4  (median errors left 66)
+   anneal K=4  [1000, 1]  alpha=1.230  solved 0/4  (median errors left 24)
+   anneal K=4  [1000, 1]  alpha=1.163  solved 0/4  (median errors left 6)
+   anneal K=4  [1000, 1]  alpha=1.131  solved 3/4  (median errors left 0)
+   => capacity 1.147 bits per weight  [1.131, 1.163]   = 0.573 per bit of precision   (1.4 min)
+single unit [1000, 1] (1000 weights), 8 levels, ste
+   ste K=8  [1000, 1]  alpha=0.900  solved 0/4  (median errors left 31)
+   ste K=8  [1000, 1]  alpha=0.720  solved 0/4  (median errors left 2)
+   ste K=8  [1000, 1]  alpha=0.576  solved 4/4  (median errors left 0)
+   ste K=8  [1000, 1]  alpha=0.644  solved 4/4  (median errors left 0)
+   ste K=8  [1000, 1]  alpha=0.681  solved 4/4  (median errors left 0)
+   ste K=8  [1000, 1]  alpha=0.700  solved 0/4  (median errors left 2)
+   => capacity 0.690 bits per weight  [0.681, 0.700]   = 0.230 per bit of precision   (0.5 min)
+single unit [1000, 1] (1000 weights), 8 levels, anneal
+   anneal K=8  [1000, 1]  alpha=1.350  solved 0/4  (median errors left 4)
+   anneal K=8  [1000, 1]  alpha=1.080  solved 4/4  (median errors left 0)
+   anneal K=8  [1000, 1]  alpha=1.207  solved 4/4  (median errors left 0)
+   anneal K=8  [1000, 1]  alpha=1.276  solved 1/4  (median errors left 1)
+   anneal K=8  [1000, 1]  alpha=1.241  solved 3/4  (median errors left 0)
+   => capacity 1.258 bits per weight  [1.241, 1.276]   = 0.419 per bit of precision   (1.1 min)
+single unit [1000, 1] (1000 weights), float32, float
+   ste K=0  [1000, 1]  alpha=1.700  solved 0/4  (median errors left 14)
+   ste K=0  [1000, 1]  alpha=1.360  solved 4/4  (median errors left 0)
+   ste K=0  [1000, 1]  alpha=1.521  solved 4/4  (median errors left 0)
+   ste K=0  [1000, 1]  alpha=1.608  solved 3/4  (median errors left 0)
+   ste K=0  [1000, 1]  alpha=1.653  solved 1/4  (median errors left 2)
+   => capacity 1.630 bits per weight  [1.608, 1.653]   = 0.051 per bit of precision   (2.2 min)
+one hidden layer [100, 25, 1] (2525 weights), 2 levels, ste
+   ste K=2  [100, 25, 1]  alpha=0.200  solved 1/4  (median errors left 2)
+   ste K=2  [100, 25, 1]  alpha=0.160  solved 4/4  (median errors left 0)
+   ste K=2  [100, 25, 1]  alpha=0.179  solved 4/4  (median errors left 0)
+   ste K=2  [100, 25, 1]  alpha=0.189  solved 2/4  (median errors left 0)
+   ste K=2  [100, 25, 1]  alpha=0.194  solved 3/4  (median errors left 0)
+   => capacity 0.197 bits per weight  [0.194, 0.200]   = 0.197 per bit of precision   (0.4 min)
+one hidden layer [100, 25, 1] (2525 weights), 2 levels, anneal
+   anneal K=2  [100, 25, 1]  alpha=0.350  solved 2/4  (median errors left 23)
+   anneal K=2  [100, 25, 1]  alpha=0.438  solved 0/4  (median errors left 12)
+   anneal K=2  [100, 25, 1]  alpha=0.391  solved 2/4  (median errors left 2)
+   anneal K=2  [100, 25, 1]  alpha=0.414  solved 0/4  (median errors left 38)
+   anneal K=2  [100, 25, 1]  alpha=0.402  solved 0/4  (median errors left 35)
+   => capacity 0.397 bits per weight  [0.391, 0.402]   = 0.397 per bit of precision   (1.3 min)
+one hidden layer [100, 25, 1] (2525 weights), 3 levels, ste
+   ste K=3  [100, 25, 1]  alpha=0.280  solved 2/4  (median errors left 0)
+   ste K=3  [100, 25, 1]  alpha=0.350  solved 0/4  (median errors left 13)
+   ste K=3  [100, 25, 1]  alpha=0.313  solved 0/4  (median errors left 5)
+   ste K=3  [100, 25, 1]  alpha=0.296  solved 0/4  (median errors left 2)
+   ste K=3  [100, 25, 1]  alpha=0.288  solved 0/4  (median errors left 2)
+   => capacity 0.284 bits per weight  [0.280, 0.288]   = 0.179 per bit of precision   (1.0 min)
+one hidden layer [100, 25, 1] (2525 weights), 3 levels, anneal
+   anneal K=3  [100, 25, 1]  alpha=0.500  solved 3/4  (median errors left 0)
+   anneal K=3  [100, 25, 1]  alpha=0.625  solved 1/4  (median errors left 2)
+   anneal K=3  [100, 25, 1]  alpha=0.559  solved 3/4  (median errors left 0)
+   anneal K=3  [100, 25, 1]  alpha=0.591  solved 1/4  (median errors left 7)
+   anneal K=3  [100, 25, 1]  alpha=0.575  solved 0/4  (median errors left 9)
+   => capacity 0.567 bits per weight  [0.559, 0.575]   = 0.358 per bit of precision   (2.3 min)
+one hidden layer [100, 25, 1] (2525 weights), 4 levels, ste
+   ste K=4  [100, 25, 1]  alpha=0.350  solved 0/4  (median errors left 10)
+   ste K=4  [100, 25, 1]  alpha=0.280  solved 0/4  (median errors left 5)
+   ste K=4  [100, 25, 1]  alpha=0.224  solved 4/4  (median errors left 0)
+   ste K=4  [100, 25, 1]  alpha=0.251  solved 3/4  (median errors left 0)
+   ste K=4  [100, 25, 1]  alpha=0.265  solved 2/4  (median errors left 1)
+   ste K=4  [100, 25, 1]  alpha=0.272  solved 3/4  (median errors left 0)
+   => capacity 0.276 bits per weight  [0.272, 0.280]   = 0.138 per bit of precision   (0.9 min)
+one hidden layer [100, 25, 1] (2525 weights), 4 levels, anneal
+   anneal K=4  [100, 25, 1]  alpha=0.600  solved 3/4  (median errors left 0)
+   anneal K=4  [100, 25, 1]  alpha=0.750  solved 1/4  (median errors left 3)
+   anneal K=4  [100, 25, 1]  alpha=0.671  solved 4/4  (median errors left 0)
+Process ForkServerPoolWorker-2:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+    ~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/queues.py", line 397, in put
+    self._writer.send_bytes(obj)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 207, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 445, in _send_bytes
+    self._send(header + buf)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 401, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/multiprocessing/process.py", line 320, in _bootstrap
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/lib/python3.14/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/queues.py", line 397, in put
+    self._writer.send_bytes(obj)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 207, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 445, in _send_bytes
+    self._send(header + buf)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/connection.py", line 401, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+/usr/lib/python3.14/multiprocessing/resource_tracker.py:396: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-s_3xllox', '/mp-60ehw1rl', '/mp-bh9f84i6', '/mp-c777wxo3', '/mp-kw3h6x7l', '/mp-ir1kfj9f'}
+  warnings.warn(

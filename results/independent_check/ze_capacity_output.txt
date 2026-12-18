@@ -1,0 +1,18 @@
+{-1,+1}                                                 alpha_ZE = 0.8331   Q=<J^2> = 1.0000 (max 1.000)   q/Q = 0.5639   resid = 1.1e-16   bits/weight = 0.833
+{0,1}                                                   alpha_ZE = 0.5897   Q=<J^2> = 0.3218 (max 1.000)   q/Q = 0.7423   resid = 1.7e-16   bits/weight = 0.590
+{-1,0,+1}                                               alpha_ZE = 1.1745   Q=<J^2> = 0.6305 (max 1.000)   q/Q = 0.7207   resid = 5.6e-17   bits/weight = 0.741
+GS digital L=2: +-1/L..+-1 (4 levels, no zero)          alpha_ZE = 1.3315   Q=<J^2> = 0.5819 (max 1.000)   q/Q = 0.8201   resid = 2.2e-16   bits/weight = 0.666
+GS digital L=3: +-1/L..+-1 (6 levels, no zero)          alpha_ZE = 1.5300   Q=<J^2> = 0.4400 (max 1.000)   q/Q = 0.8764   resid = 2.2e-16   bits/weight = 0.592
+GS digital L=4: +-1/L..+-1 (8 levels, no zero)          alpha_ZE = 1.6389   Q=<J^2> = 0.3698 (max 1.000)   q/Q = 0.9056   resid = 1.7e-16   bits/weight = 0.546
+GS digital L=5: +-1/L..+-1 (10 levels, no zero)         alpha_ZE = 1.7073   Q=<J^2> = 0.3275 (max 1.000)   q/Q = 0.9239   resid = 6.1e-16   bits/weight = 0.514
+GS digital L=6: +-1/L..+-1 (12 levels, no zero)         alpha_ZE = 1.7540   Q=<J^2> = 0.2988 (max 1.000)   q/Q = 0.9364   resid = 1.2e-15   bits/weight = 0.489
+GS digital L=8: +-1/L..+-1 (16 levels, no zero)         alpha_ZE = 1.8135   Q=<J^2> = 0.2620 (max 1.000)   q/Q = 0.9522   resid = 4.4e-16   bits/weight = 0.453
+with zero L=2: 0,+-1/L..+-1 (5 levels)                  alpha_ZE = 1.4766   Q=<J^2> = 0.4309 (max 1.000)   q/Q = 0.8401   resid = 3.3e-16   bits/weight = 0.636
+with zero L=3: 0,+-1/L..+-1 (7 levels)                  alpha_ZE = 1.6152   Q=<J^2> = 0.3559 (max 1.000)   q/Q = 0.8883   resid = 5.0e-16   bits/weight = 0.575
+with zero L=4: 0,+-1/L..+-1 (9 levels)                  alpha_ZE = 1.6951   Q=<J^2> = 0.3145 (max 1.000)   q/Q = 0.9143   resid = 1.1e-16   bits/weight = 0.535
+with zero L=7: 0,+-1/L..+-1 (15 levels)                 alpha_ZE = 1.8108   Q=<J^2> = 0.2535 (max 1.000)   q/Q = 0.9494   resid = 8.3e-16   bits/weight = 0.463
+non-negative 0..2 (3 levels)                            alpha_ZE = 0.7412   Q=<J^2> = 0.8750 (max 4.000)   q/Q = 0.8538   resid = 6.7e-16   bits/weight = 0.468
+non-negative 0..3 (4 levels)                            alpha_ZE = 0.8106   Q=<J^2> = 1.6206 (max 9.000)   q/Q = 0.8987   resid = 1.3e-15   bits/weight = 0.405
+non-negative 0..4 (5 levels)                            alpha_ZE = 0.8504   Q=<J^2> = 2.5396 (max 16.000)   q/Q = 0.9227   resid = 1.8e-15   bits/weight = 0.366
+non-negative 0..7 (8 levels)                            alpha_ZE = 0.9080   Q=<J^2> = 6.2363 (max 49.000)   q/Q = 0.9550   resid = 0.0e+00   bits/weight = 0.303
+non-negative 0..15 (16 levels)                          alpha_ZE = 0.9542   Q=<J^2> = 22.1396 (max 225.000)   q/Q = 0.9788   resid = 3.6e-15   bits/weight = 0.239

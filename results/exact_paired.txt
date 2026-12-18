@@ -1,0 +1,12 @@
+[24, 1] mean P* 20.463 +- 0.104 (302s)
+('tree', 3, 8) mean P* 21.035 +- 0.089 (576s)
+('parity', 3, 8) mean P* 22.162 +- 0.060 (857s)
+('parity', 2, 12) mean P* 22.770 +- 0.069 (1033s)
+('tree', 3, 8) minus single unit: mean difference +0.572 +- 0.092  (paired, 1000 sequences)
+('parity', 3, 8) minus single unit: mean difference +1.699 +- 0.121  (paired, 1000 sequences)
+('parity', 2, 12) minus single unit: mean difference +2.307 +- 0.125  (paired, 1000 sequences)
+[24, 1] capacity (50% point) 20.86  per weight 0.869
+('tree', 3, 8) capacity (50% point) 21.35  per weight 0.890
+('parity', 3, 8) capacity (50% point) 22.40  per weight 0.933
+('parity', 2, 12) capacity (50% point) 23.02  per weight 0.959
+

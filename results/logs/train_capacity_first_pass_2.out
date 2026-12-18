@@ -1,0 +1,174 @@
+float single unit, exact (linear programming): fraction of random problems solvable
+   alpha=1.8: 1.00   alpha=1.9: 0.95   alpha=1.95: 0.85   alpha=2.0: 0.45   alpha=2.05: 0.35   alpha=2.1: 0.10   alpha=2.2: 0.00
+single unit [1000, 1] (1000 weights), 2 levels, ste
+   ste K=2  [1000, 1]  alpha=0.450  solved 3/4  (median errors left 0)
+   ste K=2  [1000, 1]  alpha=0.562  solved 0/4  (median errors left 10)
+   ste K=2  [1000, 1]  alpha=0.503  solved 2/4  (median errors left 0)
+   ste K=2  [1000, 1]  alpha=0.532  solved 0/4  (median errors left 7)
+   ste K=2  [1000, 1]  alpha=0.517  solved 0/4  (median errors left 4)
+   => capacity 0.510 bits per weight  [0.503, 0.517]   = 0.510 per bit of precision   (0.2 min)
+single unit [1000, 1] (1000 weights), 3 levels, ste
+   ste K=3  [1000, 1]  alpha=0.650  solved 4/4  (median errors left 0)
+   ste K=3  [1000, 1]  alpha=0.812  solved 0/4  (median errors left 6)
+   ste K=3  [1000, 1]  alpha=0.726  solved 1/4  (median errors left 1)
+   ste K=3  [1000, 1]  alpha=0.687  solved 3/4  (median errors left 0)
+   ste K=3  [1000, 1]  alpha=0.706  solved 4/4  (median errors left 0)
+   => capacity 0.716 bits per weight  [0.706, 0.726]   = 0.452 per bit of precision   (0.2 min)
+single unit [1000, 1] (1000 weights), 4 levels, ste
+   ste K=4  [1000, 1]  alpha=0.850  solved 4/4  (median errors left 0)
+   ste K=4  [1000, 1]  alpha=1.062  solved 0/4  (median errors left 20)
+   ste K=4  [1000, 1]  alpha=0.950  solved 2/4  (median errors left 0)
+   ste K=4  [1000, 1]  alpha=1.004  solved 0/4  (median errors left 4)
+   ste K=4  [1000, 1]  alpha=0.977  solved 0/4  (median errors left 4)
+   => capacity 0.963 bits per weight  [0.950, 0.977]   = 0.482 per bit of precision   (0.3 min)
+single unit [1000, 1] (1000 weights), 8 levels, ste
+   ste K=8  [1000, 1]  alpha=1.100  solved 4/4  (median errors left 0)
+   ste K=8  [1000, 1]  alpha=1.375  solved 0/4  (median errors left 14)
+   ste K=8  [1000, 1]  alpha=1.230  solved 1/4  (median errors left 1)
+   ste K=8  [1000, 1]  alpha=1.163  solved 4/4  (median errors left 0)
+   ste K=8  [1000, 1]  alpha=1.196  solved 3/4  (median errors left 0)
+   => capacity 1.213 bits per weight  [1.196, 1.230]   = 0.404 per bit of precision   (0.4 min)
+one hidden layer [100, 25, 1] (2525 weights), 2 levels, ste
+   ste K=2  [100, 25, 1]  alpha=0.220  solved 0/4  (median errors left 11)
+   ste K=2  [100, 25, 1]  alpha=0.176  solved 2/4  (median errors left 1)
+   ste K=2  [100, 25, 1]  alpha=0.197  solved 0/4  (median errors left 6)
+   ste K=2  [100, 25, 1]  alpha=0.186  solved 3/4  (median errors left 0)
+   ste K=2  [100, 25, 1]  alpha=0.191  solved 0/4  (median errors left 4)
+   => capacity 0.189 bits per weight  [0.186, 0.191]   = 0.189 per bit of precision   (0.1 min)
+one hidden layer [100, 25, 1] (2525 weights), 3 levels, ste
+   ste K=3  [100, 25, 1]  alpha=0.300  solved 0/4  (median errors left 2)
+   ste K=3  [100, 25, 1]  alpha=0.240  solved 4/4  (median errors left 0)
+   ste K=3  [100, 25, 1]  alpha=0.269  solved 3/4  (median errors left 0)
+   ste K=3  [100, 25, 1]  alpha=0.284  solved 2/4  (median errors left 0)
+   ste K=3  [100, 25, 1]  alpha=0.292  solved 0/4  (median errors left 4)
+   => capacity 0.288 bits per weight  [0.284, 0.292]   = 0.182 per bit of precision   (0.2 min)
+one hidden layer [100, 25, 1] (2525 weights), 4 levels, ste
+   ste K=4  [100, 25, 1]  alpha=0.400  solved 4/4  (median errors left 0)
+   ste K=4  [100, 25, 1]  alpha=0.500  solved 4/4  (median errors left 0)
+   ste K=4  [100, 25, 1]  alpha=0.625  solved 0/4  (median errors left 4)
+   ste K=4  [100, 25, 1]  alpha=0.559  solved 1/4  (median errors left 1)
+   ste K=4  [100, 25, 1]  alpha=0.528  solved 4/4  (median errors left 0)
+   ste K=4  [100, 25, 1]  alpha=0.543  solved 3/4  (median errors left 0)
+   => capacity 0.551 bits per weight  [0.543, 0.559]   = 0.276 per bit of precision   (0.5 min)
+one hidden layer [100, 25, 1] (2525 weights), 4 levels, anneal
+   anneal K=4  [100, 25, 1]  alpha=0.700  solved 2/4  (median errors left 0)
+   anneal K=4  [100, 25, 1]  alpha=0.875  solved 0/4  (median errors left 18)
+   anneal K=4  [100, 25, 1]  alpha=0.783  solved 1/4  (median errors left 1)
+   anneal K=4  [100, 25, 1]  alpha=0.740  solved 3/4  (median errors left 0)
+   anneal K=4  [100, 25, 1]  alpha=0.761  solved 3/4  (median errors left 0)
+   => capacity 0.772 bits per weight  [0.761, 0.783]   = 0.386 per bit of precision   (2.5 min)
+one hidden layer [100, 25, 1] (2525 weights), 8 levels, ste
+   ste K=8  [100, 25, 1]  alpha=0.600  solved 4/4  (median errors left 0)
+   ste K=8  [100, 25, 1]  alpha=0.750  solved 4/4  (median errors left 0)
+   ste K=8  [100, 25, 1]  alpha=0.937  solved 4/4  (median errors left 0)
+   ste K=8  [100, 25, 1]  alpha=1.172  solved 0/4  (median errors left 957)
+   ste K=8  [100, 25, 1]  alpha=1.048  solved 1/4  (median errors left 714)
+   ste K=8  [100, 25, 1]  alpha=0.991  solved 3/4  (median errors left 0)
+   ste K=8  [100, 25, 1]  alpha=1.019  solved 2/4  (median errors left 414)
+   => capacity 1.034 bits per weight  [1.019, 1.048]   = 0.345 per bit of precision   (1.6 min)
+one hidden layer [100, 25, 1] (2525 weights), 8 levels, anneal
+   anneal K=8  [100, 25, 1]  alpha=0.900  solved 0/4  (median errors left 2)
+   anneal K=8  [100, 25, 1]  alpha=0.720  solved 4/4  (median errors left 0)
+   anneal K=8  [100, 25, 1]  alpha=0.805  solved 2/4  (median errors left 0)
+   anneal K=8  [100, 25, 1]  alpha=0.851  solved 0/4  (median errors left 1)
+   anneal K=8  [100, 25, 1]  alpha=0.828  solved 3/4  (median errors left 0)
+   => capacity 0.839 bits per weight  [0.828, 0.851]   = 0.280 per bit of precision   (2.7 min)
+one hidden layer [100, 25, 1] (2525 weights), float32, float
+   ste K=0  [100, 25, 1]  alpha=1.300  solved 4/4  (median errors left 0)
+   ste K=0  [100, 25, 1]  alpha=1.625  solved 4/4  (median errors left 0)
+   ste K=0  [100, 25, 1]  alpha=2.031  solved 4/4  (median errors left 0)
+   ste K=0  [100, 25, 1]  alpha=2.539  solved 0/4  (median errors left 270)
+   ste K=0  [100, 25, 1]  alpha=2.271  solved 3/4  (median errors left 0)
+   ste K=0  [100, 25, 1]  alpha=2.401  solved 0/4  (median errors left 32)
+   ste K=0  [100, 25, 1]  alpha=2.335  solved 3/4  (median errors left 0)
+   => capacity 2.368 bits per weight  [2.335, 2.401]   = 0.074 per bit of precision   (4.3 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 2 levels, ste
+   ste K=2  [40, 40, 40, 1]  alpha=0.100  solved 4/4  (median errors left 0)
+   ste K=2  [40, 40, 40, 1]  alpha=0.125  solved 4/4  (median errors left 0)
+   ste K=2  [40, 40, 40, 1]  alpha=0.156  solved 0/4  (median errors left 46)
+   ste K=2  [40, 40, 40, 1]  alpha=0.140  solved 0/4  (median errors left 6)
+   ste K=2  [40, 40, 40, 1]  alpha=0.132  solved 3/4  (median errors left 0)
+   ste K=2  [40, 40, 40, 1]  alpha=0.136  solved 2/4  (median errors left 0)
+   => capacity 0.138 bits per weight  [0.136, 0.140]   = 0.138 per bit of precision   (0.4 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 2 levels, anneal
+   anneal K=2  [40, 40, 40, 1]  alpha=0.150  solved 4/4  (median errors left 0)
+   anneal K=2  [40, 40, 40, 1]  alpha=0.188  solved 3/4  (median errors left 0)
+   anneal K=2  [40, 40, 40, 1]  alpha=0.234  solved 0/4  (median errors left 33)
+   anneal K=2  [40, 40, 40, 1]  alpha=0.210  solved 4/4  (median errors left 0)
+   anneal K=2  [40, 40, 40, 1]  alpha=0.222  solved 1/4  (median errors left 3)
+   anneal K=2  [40, 40, 40, 1]  alpha=0.215  solved 3/4  (median errors left 0)
+   => capacity 0.218 bits per weight  [0.215, 0.222]   = 0.218 per bit of precision   (1.2 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 3 levels, ste
+   ste K=3  [40, 40, 40, 1]  alpha=0.140  solved 4/4  (median errors left 0)
+   ste K=3  [40, 40, 40, 1]  alpha=0.175  solved 4/4  (median errors left 0)
+   ste K=3  [40, 40, 40, 1]  alpha=0.219  solved 0/4  (median errors left 46)
+   ste K=3  [40, 40, 40, 1]  alpha=0.196  solved 4/4  (median errors left 0)
+   ste K=3  [40, 40, 40, 1]  alpha=0.207  solved 1/4  (median errors left 1)
+   ste K=3  [40, 40, 40, 1]  alpha=0.201  solved 0/4  (median errors left 6)
+   => capacity 0.198 bits per weight  [0.196, 0.201]   = 0.125 per bit of precision   (0.6 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 3 levels, anneal
+   anneal K=3  [40, 40, 40, 1]  alpha=0.220  solved 3/4  (median errors left 0)
+   anneal K=3  [40, 40, 40, 1]  alpha=0.275  solved 4/4  (median errors left 0)
+   anneal K=3  [40, 40, 40, 1]  alpha=0.344  solved 1/4  (median errors left 2)
+   anneal K=3  [40, 40, 40, 1]  alpha=0.307  solved 2/4  (median errors left 0)
+   anneal K=3  [40, 40, 40, 1]  alpha=0.325  solved 0/4  (median errors left 114)
+   anneal K=3  [40, 40, 40, 1]  alpha=0.316  solved 3/4  (median errors left 0)
+   => capacity 0.320 bits per weight  [0.316, 0.325]   = 0.202 per bit of precision   (1.7 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 4 levels, ste
+   ste K=4  [40, 40, 40, 1]  alpha=0.180  solved 4/4  (median errors left 0)
+   ste K=4  [40, 40, 40, 1]  alpha=0.225  solved 4/4  (median errors left 0)
+   ste K=4  [40, 40, 40, 1]  alpha=0.281  solved 2/4  (median errors left 0)
+   ste K=4  [40, 40, 40, 1]  alpha=0.352  solved 0/4  (median errors left 46)
+   ste K=4  [40, 40, 40, 1]  alpha=0.315  solved 0/4  (median errors left 2)
+   ste K=4  [40, 40, 40, 1]  alpha=0.297  solved 1/4  (median errors left 2)
+   ste K=4  [40, 40, 40, 1]  alpha=0.289  solved 4/4  (median errors left 0)
+   => capacity 0.293 bits per weight  [0.289, 0.297]   = 0.147 per bit of precision   (0.8 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), 4 levels, anneal
+   anneal K=4  [40, 40, 40, 1]  alpha=0.300  solved 4/4  (median errors left 0)
+   anneal K=4  [40, 40, 40, 1]  alpha=0.375  solved 1/4  (median errors left 1)
+   anneal K=4  [40, 40, 40, 1]  alpha=0.335  solved 4/4  (median errors left 0)
+   anneal K=4  [40, 40, 40, 1]  alpha=0.355  solved 3/4  (median errors left 0)
+   anneal K=4  [40, 40, 40, 1]  alpha=0.365  solved 4/4  (median errors left 0)
+   => capacity 0.370 bits per weight  [0.365, 0.375]   = 0.185 per bit of precision   (1.0 min)
+two hidden layers [40, 40, 40, 1] (3240 weights), float32, float
+   ste K=0  [40, 40, 40, 1]  alpha=0.900  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=1.125  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=1.406  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=1.758  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=2.197  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=2.747  solved 0/4  (median errors left 73)
+   ste K=0  [40, 40, 40, 1]  alpha=2.456  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=2.598  solved 4/4  (median errors left 0)
+   ste K=0  [40, 40, 40, 1]  alpha=2.671  solved 2/4  (median errors left 4)
+   => capacity 2.709 bits per weight  [2.671, 2.747]   = 0.085 per bit of precision   (5.6 min)
+
+total 26 min; results in train_capacity_results.json
+
+capacity = bits stored per weight at which half the runs reach zero errors; theory = single unit, N -> infinity
+network            weights  precision  method  capacity          bracket  per bit  theory
+single unit           1000   1.00 bit  anneal     0.651   [0.642, 0.660]    0.651   0.833
+single unit           1000   1.00 bit    sbpi     0.690   [0.681, 0.700]    0.690   0.833
+single unit           1000   1.00 bit     ste     0.510   [0.503, 0.517]    0.510   0.833
+single unit           1000   1.58 bit  anneal     0.987   [0.973, 1.001]    0.623   1.175
+single unit           1000   1.58 bit     ste     0.716   [0.706, 0.726]    0.452   1.175
+single unit           1000   2.00 bit  anneal     1.147   [1.131, 1.163]    0.573   1.360
+single unit           1000   2.00 bit     ste     0.963   [0.950, 0.977]    0.482   1.360
+single unit           1000   3.00 bit  anneal     1.258   [1.241, 1.276]    0.419   1.660
+single unit           1000   3.00 bit     ste     1.213   [1.196, 1.230]    0.404   1.660
+single unit           1000    float32   float     1.630   [1.608, 1.653]    0.051   2.000
+one hidden layer      2525   1.00 bit  anneal     0.397   [0.391, 0.402]    0.397        
+one hidden layer      2525   1.00 bit     ste     0.189   [0.186, 0.191]    0.189        
+one hidden layer      2525   1.58 bit  anneal     0.567   [0.559, 0.575]    0.358        
+one hidden layer      2525   1.58 bit     ste     0.288   [0.284, 0.292]    0.182        
+one hidden layer      2525   2.00 bit  anneal     0.772   [0.761, 0.783]    0.386        
+one hidden layer      2525   2.00 bit     ste     0.551   [0.543, 0.559]    0.276        
+one hidden layer      2525   3.00 bit  anneal     0.839   [0.828, 0.851]    0.280        
+one hidden layer      2525   3.00 bit     ste     1.034   [1.019, 1.048]    0.345        
+one hidden layer      2525    float32   float     2.368   [2.335, 2.401]    0.074        
+two hidden layers     3240   1.00 bit  anneal     0.218   [0.215, 0.222]    0.218        
+two hidden layers     3240   1.00 bit     ste     0.138   [0.136, 0.140]    0.138        
+two hidden layers     3240   1.58 bit  anneal     0.320   [0.316, 0.325]    0.202        
+two hidden layers     3240   1.58 bit     ste     0.198   [0.196, 0.201]    0.125        
+two hidden layers     3240   2.00 bit  anneal     0.370   [0.365, 0.375]    0.185        
+two hidden layers     3240   2.00 bit     ste     0.293   [0.289, 0.297]    0.147        
+two hidden layers     3240    float32   float     2.709   [2.671, 2.747]    0.085        

@@ -1,0 +1,8 @@
+one hidden layer   K=256  logistic loss, 3000 epochs, step 0.01: 0.106  [0.104, 0.107]   float32, same recipe: 2.575   (9.0 min)
+/usr/lib/python3.14/multiprocessing/resource_tracker.py:396: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-k5f5gx7d', '/mp-nhid9e3e', '/mp-2gssh8ga', '/mp-zme3stup', '/mp-q6qccv6c', '/mp-a7wsy617'}
+  warnings.warn(
+one hidden layer   K=256  longer   step 0.001: 2.070  [2.042, 2.099]   reference 1.985   (8.8 min)
+one hidden layer   K=0    longer   step 0.003: 2.060  [2.031, 2.089]   reference 1.975   (5.7 min)
+two hidden layers  K=256  longer   step 0.003: 1.764  [1.740, 1.789]   reference 1.840   (10.2 min)
+two hidden layers  K=0    longer   step 0.003: 2.228  [2.197, 2.259]   reference 2.020   (8.3 min)
+total 33 min; results in results/controls.json
