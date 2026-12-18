@@ -183,14 +183,13 @@ for $\alpha<2$,
 +\alpha\int\! Dt\,\ln H\Bigl(t\sqrt{\tfrac{q}{1-q}}\Bigr)\Bigr], \label{eq:gardner}
 \end{equation}
 where $Dt$ is the standard Gaussian measure and $H(x)=\int_x^\infty Dt$.
-\citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003} proved this for every $\alpha<2$: the mean of
-$N^{-1}\ln V$ converges to $g(\alpha)$ and its variance to zero, with the logarithm cut off at
-$-MN$ for a large constant $M$, which is all that is needed below. Both papers state and prove the theorem
-for patterns with independent $\pm1$ components. For Gaussian patterns, which we need, the statement is in the introduction of
-\citet{Talagrand2011a}: for $\alpha<2$, $N^{-1}\ln V\simeq g(\alpha)$ with probability close to
-one. The proof is in the second volume
-\citep[chapter ``The Gardner formula for the sphere'', pp.~3--47]{Talagrand2011b}, and
-\citet{AltschulerTikhomirov2024} use the theorem in this form. We write
+For Gaussian patterns this is Theorem~8.4.1 of \citet{Talagrand2011b}: for every $\alpha_0<2$ and
+$\epsilon>0$ there is a constant $K$ such that, for $N$ large enough and $P/N\le\alpha_0$,
+\begin{equation}
+\P\Bigl[\,\bigl|\tfrac1N\ln V-g(P/N)\bigr|\ge\epsilon\Bigr]\le e^{-N/K}. \label{eq:talagrand}
+\end{equation}
+The theorem is due to \citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003}, whose own papers treat
+patterns with independent $\pm1$ components. We write
 \begin{equation}
 v(\alpha)=-\frac{g(\alpha)}{\ln 2}
 \end{equation}
@@ -217,7 +216,7 @@ uniformly random and independent of the patterns. Then
 \le \E\min\Bigl(1,\sum_{w\in\mathcal{C}_N}\P_O\bigl[O^{-1}w\in S\bigr]\Bigr)
 =\E\min\bigl(1,|\mathcal{C}_N|\,V\bigr),
 \]
-since $O^{-1}w$ is uniform on the sphere. By \eqref{eq:gardner}, $V\le 2^{-N(v(\alpha)-\epsilon)}$
+since $O^{-1}w$ is uniform on the sphere. By \eqref{eq:talagrand}, $V\le 2^{-N(v(\alpha)-\epsilon)}$
 with probability tending to one for every $\epsilon>0$, so the right-hand side tends to zero when
 $R<v(\alpha)$. For (ii), conditionally on the patterns the probability that none of $M=2^{RN}$
 independent uniform directions falls in $S$ is $(1-V)^M\le e^{-MV}$, and
@@ -813,11 +812,10 @@ range, more than the falling theoretical curve of the single unit.
 \section{Status of the results and limitations}\label{sec:status}
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-\item \emph{Proved.} Proposition~\ref{prop:rate}, given the Gardner volume formula
-\eqref{eq:gardner} for Gaussian patterns. The theorem of \citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003} is stated
-for $\pm1$ patterns; for Gaussian patterns we rely on the statement of
-\citet{Talagrand2011a}, whose proof \citep{Talagrand2011b} we have not read. The rotation
-argument itself does need rotation-invariant patterns. For the cube the proposition is the result of
+\item \emph{Proved.} Proposition~\ref{prop:rate}. It rests on the Gardner volume formula for
+Gaussian patterns in the form \eqref{eq:talagrand} \citep[Theorem~8.4.1]{Talagrand2011b}. The
+rotation argument needs rotation-invariant patterns, so the proposition is not claimed for $\pm1$
+patterns. For the cube the proposition is the result of
 \citet{AltschulerTikhomirov2024}; the extension to arbitrary codes needs no new idea. The
 expansions \eqref{eq:asympt} are elementary and agree with the numerical evaluation of
 \eqref{eq:gardner}.
