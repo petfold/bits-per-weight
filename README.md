@@ -113,8 +113,9 @@ smaller scripts).
 - Cover (1965), Mitchison & Durbin (1989) and Gardner (1988) were also read in full; all support
   the way the paper cites them (capacity 2d; "a strict limit of two bits per synapse" for a single
   unit; Gardner's eq. (20) at zero stability is the volume formula used here).
-- Gish & Pierce (1968) is not openly available and was not read; the quarter-bit excess rate
-  ½ log₂(πe/6) attributed to it was confirmed from Koch & Vazquez-Vilar (arXiv:1507.08349).
+- Gish & Pierce (1968) was read in full: its eq. (23) gives the 0.255-bit excess of the uniform
+  quantiser over the rate–distortion bound, and it attributes the gap to how quantiser cells fill
+  high-dimensional space, as the paper says.
 - The main proposition rests on the Gardner volume formula for Gaussian patterns, which is
   Theorem 8.4.1 of Talagrand, *Mean Field Models for Spin Glasses*, Volume II (read; the statement
   matches the form used). The papers of Shcherbina & Tirozzi (2002, 2003) treat ±1 patterns.
