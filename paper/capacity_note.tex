@@ -185,8 +185,8 @@ for $\alpha<2$,
 where $Dt$ is the standard Gaussian measure and $H(x)=\int_x^\infty Dt$.
 \citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003} proved this for every $\alpha<2$: the mean of
 $N^{-1}\ln V$ converges to $g(\alpha)$ and its variance to zero, with the logarithm cut off at
-$-MN$ for a large constant $M$, which is all that is needed below. Their published proof is
-written for patterns with independent $\pm1$ components. We need the statement for Gaussian
+$-MN$ for a large constant $M$, which is all that is needed below. Both papers state and prove the theorem
+for patterns with independent $\pm1$ components. We need it for Gaussian
 patterns, the form in which \citet{AltschulerTikhomirov2024} quote and use it. We write
 \begin{equation}
 v(\alpha)=-\frac{g(\alpha)}{\ln 2}
@@ -568,7 +568,8 @@ reproduces ($0.9206$ and $0.9470$), and the parity machine reaches the counting
 bound, $\alpha_c=1$, already with two hidden units \citep{BarkaiKanter1991}.
 Table~\ref{tab:arch} confirms both orderings at 24 weights. The gain of the committee machine
 over the single unit is $0.57\pm0.09$ labels, and the parity machines store 93--96\% of the 24
-labels that 24 bits can hold at all. Fully connected ReLU networks with $\pm1$ weights and no
+labels that 24 bits can hold at all; \citet{BarkaiKanter1991} likewise found, by exhaustive search
+with up to 26 weights, that more than half of their samples could still be stored at $P=N-1$. Fully connected ReLU networks with $\pm1$ weights and no
 biases store \emph{less} than a single unit at this size: with so few units much of the memory is
 lost to the symmetry between hidden units and to the small number of inputs.
 
@@ -810,7 +811,7 @@ range, more than the falling theoretical curve of the single unit.
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item \emph{Proved.} Proposition~\ref{prop:rate}, given the Gardner volume formula
-\eqref{eq:gardner} for Gaussian patterns. The proof of \citet{ShcherbinaTirozzi2003} is written
+\eqref{eq:gardner} for Gaussian patterns. The theorem of \citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003} is stated
 for $\pm1$ patterns, and we rely on the Gaussian form of their theorem as stated by
 \citet{AltschulerTikhomirov2024} without having checked a proof of it; the rotation argument
 itself does need rotation-invariant patterns. For the cube the proposition is the result of

@@ -108,6 +108,8 @@ smaller scripts).
 - Also read in full and compared: Bouten, Komoda & Serneels (1990) (maximum 1.17 at 63% of the
   weights kept; they already used the volume argument for sparse ±1 weights, now credited in the
   paper), Barkai, Hansel & Sompolinsky (1992) (0.92 and 0.95; ours 0.9206 and 0.9470) and Krauth &
-  Opper (1989). Shcherbina & Tirozzi (2003) prove the Gardner volume formula for ±1 patterns; the
-  main proposition needs it for Gaussian patterns and relies on the form quoted by Altschuler &
-  Tikhomirov (2024), which was not checked against a proof. Barkai & Kanter (1991) was not read.
+  Opper (1989), and Barkai & Kanter (1991) (parity machine, capacity 1 for two or more hidden
+  units; their exhaustive search agrees with ours).
+- Open point: Shcherbina & Tirozzi (2002, 2003) prove the Gardner volume formula for ±1 patterns.
+  The main proposition needs it for Gaussian patterns and relies on the form quoted by Altschuler &
+  Tikhomirov (2024), who refer to Talagrand's monographs; that was not checked against a proof.
