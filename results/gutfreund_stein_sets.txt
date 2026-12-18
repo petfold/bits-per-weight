@@ -1,0 +1,18 @@
+Replica-symmetric zero-entropy capacity (kappa = 0, unbiased patterns) for the coupling sets of
+Gutfreund & Stein, J. Phys. A 23 (1990) 2613, computed with capacity_vs_precision.capacity().
+For comparison with the values in that paper, which were not available when this was written.
+
+  L   {+-1/L, ..., +-1} (no zero)    {0, +-1/L, ..., +-1} (with zero)
+  1          0.8331                         1.1745
+  2          1.3315                         1.4766
+  3          1.5300                         1.6152
+  4          1.6389                         1.6951
+  5          1.7073                         1.7471
+  6          1.7540                         1.7837
+  8          1.8135                         1.8318
+ 10          1.8497                         1.8622
+
+  {0, 1}     0.5897
+
+Checked against open sources so far: +-1 (0.833, Krauth & Mezard 1989) and {0,1} (0.59, quoted from
+Gutfreund & Stein by Baldassi et al. 2016).
