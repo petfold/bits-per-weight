@@ -93,10 +93,11 @@ smaller scripts).
 ## Licence
 
 - The paper – text, figures and tables: `paper/capacity_note.tex`, `paper/capacity_note.pdf`,
-  `paper/refs.bib` and `paper/data/` – is licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`paper/LICENSE`).
-- The code and the raw results – everything else, including `paper/make_data.py` – are under the
-  MIT licence (`LICENSE`).
+  `paper/refs.bib` and `paper/data/` – and the raw results – the output files and logs in
+  `results/`, `train_capacity_results.json` and `train_capacity_highK.json` – are licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`paper/LICENSE`, `results/LICENSE`).
+- The code – every `.py` file, including those in `paper/` and `results/` – is under the MIT
+  licence (`LICENSE`).
 
 ## Notes
 
