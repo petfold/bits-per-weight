@@ -25,6 +25,19 @@ Setting: random Gaussian patterns, random labels, zero errors. "Load" = bits sto
   levels are not used equally often, and the range is bounded.
 - Exhaustive search over all weight settings of tiny networks (up to 2^25 settings) agrees with the
   orderings, with a finite-size excess of 4–7%.
+- Sparse labels (a fraction f of the patterns labelled +1, each label worth H₂(f) bits; replica
+  calculation, `sparse_labels.py`). Information stored per weight, in bits:
+
+  | f | real weights (Gardner 1988) | bound at 1 bit | at 2 bits | at 4 bits | ±1 weights | 0/1 weights |
+  |---|---|---|---|---|---|---|
+  | 0.5 | 2.000 | 0.847 | 1.390 | 1.852 | 0.833 | 0.590 |
+  | 0.1 | 1.835 | 0.816 | 1.309 | 1.711 | 0.799 | 0.557 |
+  | 0.01 | 1.551 | 0.759 | 1.166 | 1.467 | 0.734 | 0.500 |
+  | 0.001 | 1.356 | 0.716 | 1.062 | 1.296 | 0.684 | 0.458 |
+
+  The ceiling falls with sparseness (towards 0.72 bits as f → 0, very slowly), one bit per weight
+  can hold 42% of it for dense labels and 53% at f = 0.001, and the stored information per bit of
+  memory does not improve. For f ≠ 1/2 the bound is a replica result, not a theorem.
 
 **Training** (1000 epochs; a load counts as reached if at least two of four runs get zero errors)
 
@@ -61,14 +74,15 @@ Stored bits per bit of weight (the same loads divided by the bits per weight):
   (appendix C of the paper), to within some 10–20%. They are lower bounds on what training can
   reach, not capacities, and the networks are small.
 
-What is new and what is not is set out in the paper (end of the introduction and section 8).
+What is new and what is not is set out in the paper (end of the introduction and section 9).
 
 ## Files
 
 - `paper/` – the write-up. `make_data.py` turns the raw results into `paper/data/*` (table rows,
   figure data, numbers quoted in the text); nothing in the tables is typed by hand.
 - Theory: `rate_capacity.py` (α\*(R), sparse and integer codes), `capacity_vs_precision.py`
-  (K-level codes), `multilayer_capacity.py` (committee machines).
+  (K-level codes), `sparse_labels.py` (sparse labels: bound, K-level and 0/1 weights, and two
+  checks), `multilayer_capacity.py` (committee machines).
 - Exhaustive search: `exact_capacity.py`, `exact_sparse.py`, `results/exact_paired.py`.
 - Training: `train_capacity.py` (see its docstring; `highK` mode for 64–65536 levels),
   `train_replicates.py` (second measurement of the best entry for every network and precision),
@@ -83,6 +97,7 @@ What is new and what is not is set out in the paper (end of the introduction and
 ## Rebuilding
 
     python3 rate_capacity.py            # theory curves -> paper/data/*.dat
+    python3 sparse_labels.py theory     # sparse labels -> paper/data/sparse_labels*, tab_sparse_labels.tex
     python3 paper/make_data.py          # tables and numbers from the raw results
     cd paper && pdflatex capacity_note && bibtex capacity_note && pdflatex capacity_note && pdflatex capacity_note
 
@@ -116,6 +131,9 @@ smaller scripts).
 - Gish & Pierce (1968) was read in full: its eq. (23) gives the 0.255-bit excess of the uniform
   quantiser over the rate–distortion bound, and it attributes the gap to how quantiser cells fill
   high-dimensional space, as the paper says.
+- Sparse labels: Gardner (1988), eqs. (39)–(44), and Gutfreund & Stein (1990), section 6, were
+  re-read for the section on sparse labels; the bibliographic data of Willshaw, Buneman &
+  Longuet-Higgins (1969) were checked against Crossref.
 - The main proposition rests on the Gardner volume formula for Gaussian patterns, which is
   Theorem 8.4.1 of Talagrand, *Mean Field Models for Spin Glasses*, Volume II (read; the statement
   matches the form used). The papers of Shcherbina & Tirozzi (2002, 2003) treat ±1 patterns.

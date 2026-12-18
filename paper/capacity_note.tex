@@ -66,7 +66,10 @@ ternary weights. Ordinary $K$-level weights reach $97.8$--$99.8\%$ of $\astar(\l
 shortfall has two sources, unequal use of the levels and the bounded range.
 The number of stored bits per bit of weight therefore falls monotonically with precision: it tends
 to $1$ as $R\to0$, and is $0.83$ at one bit, $0.68$ at two, $0.46$ at four and at most $1/16$ at
-thirty-two.
+thirty-two. When only a fraction $f$ of the labels is $+1$ (sparse coding), a replica calculation
+gives the corresponding bound on the stored information: real weights then hold less than two bits
+($1.55$ at $f=0.01$), one bit per weight can hold $49\%$ of that instead of $42\%$, and
+$K$-level weights stay within $5\%$ of the bound.
 (iii)~Exhaustive search over all weight settings of networks with up to $3\times10^7$ settings
 confirms this ordering, the advantage of sparse weights, and the predicted advantage of committee
 and parity machines over a single unit.
@@ -118,6 +121,10 @@ two bits. There is no analogue here of the $0.25$-bit space-filling loss that sc
 suffer in rate--distortion theory. Fixed-length $K$-level codes lose more
 (Table~\ref{tab:uniform}): up to half a bit because their levels are not used equally often, and
 up to $0.14$ bits because their range is bounded.
+\item \emph{Sparse labels} (Section~\ref{sec:sparselabels}). When only a fraction $f$ of the
+patterns is labelled $+1$, the information stored by real weights falls below two bits
+\citep{Gardner1988}, and the bound, here a replica result, follows it. Low precision then costs
+somewhat less in relative terms, but the stored information per bit of memory does not improve.
 \item \emph{Exhaustive search} (Section~\ref{sec:exact}). For networks small enough to try every
 weight setting the capacity can be measured without any learning rule. The measurements follow
 the theory with a finite-size excess of $4$--$7\%$.
@@ -142,7 +149,10 @@ states decreases quickly. \citet{BarrettVanRossum2008} measure the Shannon infor
 discrete synapses under online learning in which new patterns overwrite old ones, a different
 question with much smaller values (of the order of $0.1$ bits per synapse).
 \citet{XuOhzekiKabashima2025} analyse the capacity when a subset of
-\emph{continuous} weights is selected. What is added here is the formulation in terms of bits per
+\emph{continuous} weights is selected. For sparse labels the capacity of real weights is due to
+\citet{Gardner1988}, and \citet{GutfreundStein1990} treated $\pm1$ and $0/1$ weights with biased
+patterns; Section~\ref{sec:sparselabels} adds the bound at intermediate rates.
+What is added here is the formulation in terms of bits per
 weight for arbitrary codes, as a bound with a matching random code, the comparison of scalar codes
 with that bound (the
 near-optimality of the entropy-coded uniform grid, including its sparse low-rate limit, and the
@@ -471,6 +481,143 @@ vectors are spread evenly over the directions of the sphere, as integer vectors 
 are. Coarse codes such as $\pm1$ weights fall short by a few per cent, and so do grids of bounded
 range. In this setting, then, nothing is gained by quantising weights jointly rather than one at
 a time; what matters is that the grid is not clipped and that the levels are entropy coded.
+
+\section{Sparse labels}\label{sec:sparselabels}
+
+Up to here a label was $+1$ or $-1$ with equal probability. In a sparse code only a small
+fraction $f$ of the patterns is to be answered with $+1$. A label then carries only $H_2(f)$
+bits, more patterns can be stored, and what has to be compared with the memory spent is the
+information stored per weight,
+\begin{equation}
+I=\alpha\,H_2(f).
+\end{equation}
+The unit is given a threshold and answers $\sign(w\cdot x/|w|-\tau)$; a single real number for
+$N$ weights adds nothing to the rate.
+
+\paragraph{Real weights.} \citet{Gardner1988} computed the volume of the solution space for
+biased patterns (her magnetisation $m$ corresponds to $f=(1-m)/2$). In the notation of
+\eqref{eq:gardner},
+\begin{equation}
+\begin{split}
+g(\alpha,f)=\max_{\tau}\min_{0\le q<1}\Bigl[&\tfrac12\ln(1-q)+\frac{q}{2(1-q)}\\
+&+\alpha f\!\int\! Dt\,\ln H\Bigl(\frac{\tau-t\sqrt q}{\sqrt{1-q}}\Bigr)
++\alpha(1-f)\!\int\! Dt\,\ln H\Bigl(\frac{t\sqrt q-\tau}{\sqrt{1-q}}\Bigr)\Bigr],
+\end{split}
+\label{eq:gardnersparse}
+\end{equation}
+the threshold being the one that leaves the largest volume. The capacity $\alpha_c(f)$ grows
+without bound as the labels become sparser, but the information $\alpha_c(f)H_2(f)$ falls, from
+two bits at $f=\tfrac12$ towards $1/(2\ln2)\approx0.72$ bits for $f\to0$ \citep{Gardner1988}.
+The limit is approached very slowly: the information is still $1.36$ bits at $f=10^{-3}$,
+$1.14$ at $10^{-5}$ and $0.92$ at $10^{-12}$.
+
+\paragraph{The bound.} For Gaussian inputs the solution space is rotation invariant in
+distribution for every fixed threshold, so the argument of Proposition~\ref{prop:rate} applies,
+with the union bound now taken over the code and over a grid of thresholds, which costs only a
+factor polynomial in $N$. With $R$ bits per weight the stored information is therefore at most
+\begin{equation}
+I^{\ast}(R,f)=\astar(R,f)\,H_2(f),\qquad -\frac{g(\astar(R,f),f)}{\ln 2}=R .
+\label{eq:boundsparse}
+\end{equation}
+For $f=\tfrac12$ this is $\astar(R)$. For $f\ne\tfrac12$ it is a replica result, not a theorem:
+the theorem quoted in Section~\ref{sec:rate} treats a single threshold $\tau\ge0$ common to all
+patterns, whereas here the patterns with the frequent label confine the weights to half-spaces
+that contain the origin.
+
+\begin{table}[t]
+\centering
+\caption{Sparse labels: a fraction $f$ of the patterns is labelled $+1$. Capacity $\alpha_c$ of
+real weights; the most information per weight (in bits) that $R$ bits per weight can store,
+$I^{\ast}(R,f)$; the information stored by real weights and the share of it that one bit per
+weight can reach; and the zero-entropy information $I$ of $\pm1$ weights and of 16 equally spaced
+levels, each with its percentage of the bound at the same rate ($R=1$ and $R=4$).}
+\label{tab:sparselabels}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rccccccccccc}
+\toprule
+ & & & \multicolumn{3}{c}{bound $I^{\ast}(R,f)$} & real & one bit, &
+\multicolumn{2}{c}{$\pm1$ weights} & \multicolumn{2}{c}{16 levels}\\
+\cmidrule(lr){4-6}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+$f$ & $H_2(f)$ & $\alpha_c$ & $R=1$ & $R=2$ & $R=4$ & weights & \% of real & $I$ & \% & $I$ & \%\\
+\midrule
+\tabinput{data/tab_sparse_labels.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth, height=6.6cm, tick label style={font=\small},
+  label style={font=\small}, legend style={font=\footnotesize, draw=none, fill=none},
+  legend cell align=left, legend pos=south east,
+  xlabel={bits per weight $R$}, ylabel={information stored per weight $I$ (bits)},
+  xmin=0, xmax=7.5, ymin=0, ymax=2.2, xtick={0,1,2,3,4,5,6}]
+\addplot[black!45, dashed] coordinates {(0,0) (2.2,2.2)};
+\addlegendentry{counting bound, $I=R$}
+\addplot[cbound, very thick, restrict x to domain=0:6.2] table[x=rate, y=info] {data/sparse_labels_f0p5.dat};
+\addlegendentry{bound $I^{\ast}(R,f)$}
+\addplot[cbound!78, thick, restrict x to domain=0:6.2, forget plot] table[x=rate, y=info] {data/sparse_labels_f0p1.dat};
+\addplot[cbound!58, thick, restrict x to domain=0:6.2, forget plot] table[x=rate, y=info] {data/sparse_labels_f0p01.dat};
+\addplot[cbound!42, thick, restrict x to domain=0:6.2, forget plot] table[x=rate, y=info] {data/sparse_labels_f0p001.dat};
+\addplot[cgrid, only marks, mark=*, mark size=1.9pt] table[x=rate, y=info] {data/sparse_labels_levels_f0p5.dat};
+\addlegendentry{$K$ levels, $K=2,3,4,16$}
+\addplot[cgrid, only marks, mark=*, mark size=1.9pt, forget plot] table[x=rate, y=info] {data/sparse_labels_levels_f0p1.dat};
+\addplot[cgrid, only marks, mark=*, mark size=1.9pt, forget plot] table[x=rate, y=info] {data/sparse_labels_levels_f0p01.dat};
+\addplot[cgrid, only marks, mark=*, mark size=1.9pt, forget plot] table[x=rate, y=info] {data/sparse_labels_levels_f0p001.dat};
+\node[font=\scriptsize, anchor=west] at (axis cs:6.25,1.97) {$f=0.5$};
+\node[font=\scriptsize, anchor=west] at (axis cs:6.25,1.81) {$0.1$};
+\node[font=\scriptsize, anchor=west] at (axis cs:6.25,1.535) {$0.01$};
+\node[font=\scriptsize, anchor=west] at (axis cs:6.25,1.345) {$0.001$};
+\end{axis}
+\end{tikzpicture}
+\caption{Sparse labels. Curves: the most information that $R$ bits per weight can store when a
+fraction $f$ of the labels is $+1$, equation \eqref{eq:boundsparse}; each curve levels off at the
+information stored by real weights. Dots: zero-entropy information of $K$ equally spaced levels
+at $R=\log_2K$, for the same four values of $f$ (each dot lies just below its curve).}
+\label{fig:sparselabels}
+\end{figure}
+
+\paragraph{What changes.} Table~\ref{tab:sparselabels} and Figure~\ref{fig:sparselabels} show
+four things.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{The ceiling is lower.} Cover's two bits belong to dense labels. With real weights
+the unit stores $1.84$ bits per weight at $f=0.1$ and $1.55$ at $f=0.01$.
+\item \emph{Low precision costs relatively less.} One bit per weight can hold $42\%$ of what real
+weights hold when the labels are dense, $49\%$ at $f=0.01$ and $53\%$ at $f=0.001$; two bits can
+hold $70\%$, $75\%$ and $78\%$, and four bits $93\%$, $95\%$ and $96\%$. The shift is modest for
+any realistic sparseness.
+\item \emph{Per bit of memory nothing is gained.} At a fixed rate the bound falls slightly as the
+labels become sparser (from $0.85$ to $0.76$ bits at one bit per weight and $f=0.01$), and at
+low rates almost every bit of weight stores a bit for every $f$. The ordering of
+Section~\ref{sec:scalar}, coarser weights storing more per bit, is unchanged.
+\item \emph{$K$-level weights stay close to the bound.} In the replica calculation $\pm1$ weights
+reach $98.4\%$ of $I^{\ast}(1,f)$ for dense labels, $96.7\%$ at $f=0.01$ and $95.6\%$ at
+$f=0.001$; sixteen levels reach $98.4$--$98.6\%$ of $I^{\ast}(4,f)$ throughout.
+\end{enumerate}
+
+\paragraph{Sparse inputs and $0/1$ weights.} None of these replica results changes if the
+inputs, too, are sparse, as long as a fixed fraction of them is active: their mean only shifts
+the threshold. \citet{Gardner1988} and \citet{GutfreundStein1990} in fact took inputs and outputs
+with the same bias, and \eqref{eq:gardnersparse} reproduces Gardner's capacities. What sparse
+inputs do take away is the rotation argument, so that for arbitrary codes \eqref{eq:boundsparse}
+is then a conjecture. For weights restricted to $0$ and $1$ the zero-entropy information is
+$0.590$ bits per weight for dense labels, $0.557$ at $f=0.1$, $0.500$ at $f=0.01$
+and $0.458$ at $f=0.001$; \citet{GutfreundStein1990} concluded that it is below $0.29$ in the
+sparse limit. The network of \citet{Willshaw1969}, whose $0/1$ weights are set by a clipped
+Hebbian rule, nevertheless holds $0.69$ bits per weight, almost Gardner's $0.72$ for real
+weights. Gutfreund and Stein suggest that the difference lies in its regime (a number of active
+units of order $\ln N$ instead of a fixed fraction) and in its weaker criterion of retrieval.
+
+\paragraph{Checks.} For real weights the largest storable load can be found by linear programming.
+With $N=200$ and twelve pattern sequences it is $2.00\pm0.04$, $2.71\pm0.06$, $3.99\pm0.12$ and
+$6.01\pm0.14$ for $f=0.5$, $0.2$, $0.1$ and $0.05$, against $\alpha_c(f)=2.000$, $2.668$, $3.913$
+and $6.083$. For $\pm1$ weights an exhaustive search over all weight vectors at $N=24$, with the
+threshold fixed at its predicted value, gives $0.87$, $0.86$ and $0.87$ bits per weight for
+$f=0.5$, $0.2$ and $0.1$ (standard errors $0.01$ to $0.02$), which is $4$--$9\%$ above the
+zero-entropy values $0.833$, $0.818$ and $0.799$. The excess is of the size found for dense
+labels in Section~\ref{sec:exact}, but networks this small do not resolve the predicted fall
+with $f$; the bound \eqref{eq:boundsparse} itself is not tested by either check.
 
 \section{Exhaustive search on tiny networks}\label{sec:exact}
 
@@ -825,7 +972,9 @@ patterns. For the cube the proposition is the result of
 \citet{AltschulerTikhomirov2024}; the extension to arbitrary codes needs no new idea. The
 expansions \eqref{eq:asympt} are elementary and agree with the numerical evaluation of
 \eqref{eq:gardner}.
-\item \emph{Replica calculations.} Everything in Section~\ref{sec:scalar}. The zero-entropy
+\item \emph{Replica calculations.} Everything in Section~\ref{sec:scalar}, and all of
+Section~\ref{sec:sparselabels}, including the bound \eqref{eq:boundsparse}, for which the volume
+formula is not proved when $f\ne\tfrac12$. The zero-entropy
 criterion is believed to be exact for $\pm1$ weights and has been proved under numerical
 hypotheses \citep{DingSun2019,Huang2024}; for the other codes it is an assumption. Two checks
 support it: the capacities never exceed the rigorous bound $\astar(R)$, which they approach to
@@ -895,6 +1044,23 @@ $\{0,\tfrac12,1\}$ they give $0.74$ and we find $0.7412$; and for $\{0,1\}$ the 
 non-zero weights at capacity is $0.32$ in both calculations. Their levels without zero are not
 equally spaced (the gap across zero is twice the others), which is why these values differ from
 those of Table~\ref{tab:uniform}.
+
+\paragraph{Sparse labels.} For the level sets of Section~\ref{sec:sparselabels} the function
+$G(r)$ is replaced by the bracket of the energetic term in \eqref{eq:gardnersparse},
+\begin{equation}
+G_f(r,\tau)=f\!\int\! Dt\,\ln H\Bigl(\frac{\tau-t\sqrt r}{\sqrt{1-r}}\Bigr)
++(1-f)\!\int\! Dt\,\ln H\Bigl(\frac{t\sqrt r-\tau}{\sqrt{1-r}}\Bigr),
+\end{equation}
+with the threshold $\tau$ in units of $|w|$, so that the equations above keep their form; the
+capacity is the largest zero-entropy load over $\tau$. The derivative is
+$\partial G_f/\partial r=-\langle(\varphi/H)^2\rangle/(2(1-r))$, where $\varphi$ is the standard
+normal density, the ratio is taken at the arguments of the two integrals, and the average is the
+one that defines $G_f$. The quadrature is refined around $t=\tau/\sqrt r$. Checks: $f=\tfrac12$
+gives $\tau=0$ and the values of Table~\ref{tab:uniform}; for real weights the information
+$\alpha_c(f)H_2(f)$ agrees to within $10^{-5}$ at $m=0.1$ with the expansion
+$2\bigl(1-(\tfrac{1}{2\ln2}-\tfrac2\pi)m^2\bigr)=2(1-0.0847\,m^2)$ for small bias $m=1-2f$
+\citep{Gardner1988}; the derivative agrees with a finite difference; and a
+scan over $\tau$ agrees with the one-dimensional search.
 
 \section{Details of the training experiments}\label{app:train}
 
@@ -1089,7 +1255,7 @@ not examine.
 All numbers in the tables and figures are produced by the scripts in the public repository
 \url{https://github.com/petfold/bits-per-weight}, which also holds the source of this note:
 \repofile{rate_capacity.py}{rate\_capacity.py} and \repofile{capacity_vs_precision.py}{capacity\_vs\_precision.py} (Sections~\ref{sec:rate} and
-\ref{sec:scalar}), \repofile{multilayer_capacity.py}{multilayer\_capacity.py} (committee machines),
+\ref{sec:scalar}), \repofile{sparse_labels.py}{sparse\_labels.py} (Section~\ref{sec:sparselabels}), \repofile{multilayer_capacity.py}{multilayer\_capacity.py} (committee machines),
 \repofile{exact_capacity.py}{exact\_capacity.py} and \repofile{exact_sparse.py}{exact\_sparse.py} (Section~\ref{sec:exact}),
 \repofile{train_capacity.py}{train\_capacity.py}, \repofile{train_replicates.py}{train\_replicates.py}, \repofile{train_sensitivity.py}{train\_sensitivity.py},
 \repofile{train_controls.py}{train\_controls.py} and \repofile{verify_solutions.py}{verify\_solutions.py} (Section~\ref{sec:train} and
