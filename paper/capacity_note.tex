@@ -330,6 +330,14 @@ vector stores the labels, and the labels are arbitrary instead of random. The vo
 itself is not formalised, nor are the function $v(\alpha)$ and its inverse: the formal
 statement compares a rate $R$ with a volume rate $v$. In place of the random rotation the
 formal proof uses a reflection that maps one weight direction to another.
+
+Cover's theorem, which gives the second ceiling in \eqref{eq:elementary}, has been checked in
+the same way, and without any hypothesis: $P$ points in general position in $N$ dimensions have
+exactly $C(P,N)=2\sum_{k<N}\binom{P-1}{k}$ dichotomies realised by a threshold unit; given
+labels of $P$ Gaussian patterns can therefore be stored with probability $C(P,N)/2^{P}$, which
+is $\tfrac12$ at $P=2N$ and tends to one if $P\le(2-\epsilon)N$ and to zero if
+$P\ge(2+\epsilon)N$. A bias is a weight on a constant input and turns $C(P,N)$ into $C(P,N+1)$,
+with the same limits for labels drawn at random.
 \end{remark}
 
 \paragraph{Low and high rates.}
@@ -1291,11 +1299,11 @@ They use Python with NumPy and SciPy only; the raw output of the runs reported h
 folder \href{\repourl/tree/main/results}{\texttt{results}} of the repository.
 \end{sloppypar}
 
-The Lean proof of Proposition~\ref{prop:rate} (Remark~\ref{rem:lean}) is in the folder
-\href{\repourl/tree/main/lean}{\texttt{lean}}, whose
+The Lean proofs of Proposition~\ref{prop:rate} and of Cover's theorem (Remark~\ref{rem:lean})
+are in the folder \href{\repourl/tree/main/lean}{\texttt{lean}}, whose
 \href{\repourl/blob/main/lean/README.md}{\texttt{README}} lists the theorems and what they
-assume. What is said about it here refers to commit
-\href{\repourl/tree/fc06c53d1fff5df5fbd3630d188cc6f0c597289a/lean}{\texttt{fc06c53}}, which
+assume. What is said about them here refers to commit
+\href{\repourl/tree/ee0c5863d006b5e1475710afda18223e7b562776/lean}{\texttt{ee0c586}}, which
 builds with Lean~4.37.0 and Mathlib~v4.37.0 (\texttt{lake build}), contains no \texttt{sorry}
 and uses only the three standard axioms of Lean.
 
