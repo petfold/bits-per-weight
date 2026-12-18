@@ -790,7 +790,10 @@ scarce: for a fixed number of connections precision helps up to five or six bits
 amount of memory, more and coarser (or sparser) weights are better.
 
 \paragraph{More than one unit.} For networks with hidden units Cover's limit does not hold;
-the general ceiling is the counting bound, one stored bit per bit of weight. Parity
+the general ceiling is the counting bound, one stored bit per bit of weight. With real weights
+a network with $h$ hidden units can store more than two labels per weight, though not more than
+a number of order $\log h$; \citet{MitchisonDurbin1989}, who proved this bound, trained a parity
+machine with two hidden units and 16 weights to store 43 random labels. Parity
 machines reach it, committee machines come close, and both orderings are visible already at 24
 weights (Table~\ref{tab:arch}). The trained ReLU networks with 32-bit weights stored
 \nFloatHone{} and \nFloatHtwo{} bits per weight, and on grids their load grew roughly in

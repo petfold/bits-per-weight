@@ -110,6 +110,8 @@ smaller scripts).
   paper), Barkai, Hansel & Sompolinsky (1992) (0.92 and 0.95; ours 0.9206 and 0.9470) and Krauth &
   Opper (1989), and Barkai & Kanter (1991) (parity machine, capacity 1 for two or more hidden
   units; their exhaustive search agrees with ours).
+- Cover (1965) and Mitchison & Durbin (1989) were also read in full; both support the way the
+  paper cites them (capacity 2d; "a strict limit of two bits per synapse" for a single unit).
 - The main proposition rests on the Gardner volume formula for Gaussian patterns, which is
   Theorem 8.4.1 of Talagrand, *Mean Field Models for Spin Glasses*, Volume II (read; the statement
   matches the form used). The papers of Shcherbina & Tirozzi (2002, 2003) treat ±1 patterns.
