@@ -92,7 +92,9 @@ What is new and what is not is set out in the paper (end of the introduction and
   `train_sensitivity.py` (budget and size), `train_controls.py` (references),
   `verify_solutions.py` (recount of the errors of solved networks).
 - `lean/` – Lean 4 formalisation of Proposition 1 (the rate–capacity bound and its converse),
-  conditional on the Gardner volume formula; see `lean/README.md`.
+  conditional on the Gardner volume formula, and of Cover's function-counting theorem with the
+  capacity of two patterns per weight (without and with a bias), proved outright; see
+  `lean/README.md`.
 - `results/` – raw output of all runs; `results/logs/` the training logs;
   `results/independent_check/` a second, independently written replica solver.
 - `train_capacity_results.json`, `train_capacity_highK.json` – the trained loads at every step
