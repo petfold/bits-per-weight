@@ -109,7 +109,8 @@ weights rather than fewer one-bit weights.
 \item \emph{A rate--capacity function} (Section~\ref{sec:rate}). For every fixed code with
 $2^{RN}$ weight vectors the capacity is at most $\astar(R)$, defined through the Gardner volume;
 random codes attain it. The proof is the first-moment argument sketched by
-\citet{KrauthMezard1989} for $\pm1$ weights and made rigorous by \citet{AltschulerTikhomirov2024};
+\citet{KrauthMezard1989} for $\pm1$ weights, applied by \citet{BoutenKomodaSerneels1990} to
+sparse $\pm1$ weights, and made rigorous by \citet{AltschulerTikhomirov2024};
 it uses nothing about the cube and applies to any quantisation scheme.
 \item \emph{Scalar codes are nearly optimal} (Section~\ref{sec:scalar}). Integer weights of
 fixed norm lose at most $0.016$ bits per weight relative to $\astar(R)$, and nothing measurable above
@@ -132,11 +133,15 @@ The capacity $0.833$ of $\pm1$ weights is due to \citet{KrauthMezard1989}; rigor
 bounds now match it under numerical hypotheses \citep{DingSun2019,Huang2024}. Capacities for other
 discrete level sets were computed by \citet{GutfreundStein1990}, and for $\pm1$ weights of which a
 fraction is removed by \citet{BoutenKomodaSerneels1990}, who found the maximum $1.17$ when $63\%$
-of the weights are kept. \citet{BaldassiEtAl2016} studied
+of the weights are kept. The same authors equated the Gardner volume with the inverse of the
+number of sparse weight vectors, which is $\astar(R)$ for that code, and remarked that the result
+runs just above their replica capacity; they also noted that a very sparse network stores far
+more per connection. \citet{BaldassiEtAl2016} studied
 non-negative multi-level synapses and noted that the gain in capacity from additional synaptic
 states decreases quickly. \citet{XuOhzekiKabashima2025} analyse the capacity when a subset of
 \emph{continuous} weights is selected. What is added here is the formulation in terms of bits per
-weight for arbitrary codes, the comparison of scalar codes with the resulting bound (the
+weight for arbitrary codes, as a bound with a matching random code, the comparison of scalar codes
+with that bound (the
 near-optimality of the entropy-coded uniform grid, including its sparse low-rate limit, and the
 two sources of loss of $K$-level weights), the exhaustive checks at a fixed memory budget, and the
 training experiments. The ingredients are classical, and earlier statements of some of these points may
@@ -177,8 +182,12 @@ for $\alpha<2$,
 \frac1N\ln V \;\longrightarrow\; g(\alpha)=\min_{0\le q<1}\Bigl[\tfrac12\ln(1-q)+\frac{q}{2(1-q)}
 +\alpha\int\! Dt\,\ln H\Bigl(t\sqrt{\tfrac{q}{1-q}}\Bigr)\Bigr], \label{eq:gardner}
 \end{equation}
-where $Dt$ is the standard Gaussian measure and $H(x)=\int_x^\infty Dt$. The convergence, in
-probability, was proved by \citet{ShcherbinaTirozzi2003}. We write
+where $Dt$ is the standard Gaussian measure and $H(x)=\int_x^\infty Dt$.
+\citet{ShcherbinaTirozzi2002,ShcherbinaTirozzi2003} proved this for every $\alpha<2$: the mean of
+$N^{-1}\ln V$ converges to $g(\alpha)$ and its variance to zero, with the logarithm cut off at
+$-MN$ for a large constant $M$, which is all that is needed below. Their published proof is
+written for patterns with independent $\pm1$ components. We need the statement for Gaussian
+patterns, the form in which \citet{AltschulerTikhomirov2024} quote and use it. We write
 \begin{equation}
 v(\alpha)=-\frac{g(\alpha)}{\ln 2}
 \end{equation}
@@ -410,7 +419,11 @@ $K$ & $R=\log_2K$ & capacity $\alpha_c$ & $\alpha_c/R$ & \% of $\astar(R)$ & tot
 There are $2^{N(H_2(p)+p)}$ such vectors, so $R=H_2(p)+p$, which is less than one bit for $p<0.227$.
 In \eqref{eq:rs} this fixes $Q=p$, and $A$ becomes the Lagrange multiplier of the constraint. The
 capacity as a function of $p$ was obtained by \citet{BoutenKomodaSerneels1990}; its maximum,
-$1.17$ at $p=0.63$, is the free ternary code of Table~\ref{tab:uniform}. Counted per bit, the
+$1.17$ at $p=0.63$, is the free ternary code of Table~\ref{tab:uniform}. They also evaluated the
+volume estimate for this code, in our notation $v(\alpha)=H_2(p)+p$, and found it to lie just
+above the replica capacity for every $p$, which is the near-optimality discussed below in the
+special case of ternary weights; and they showed that the capacity gained per added connection
+grows as $\log_2(1/p)$ for $p\to0$, in agreement with $\astar(R)\simeq R$ at low rates. Counted per bit, the
 capacity rises steadily as the weights become sparser: $0.833$ for $p=1$, $0.848$ for
 $p=0.2$ ($R=0.92$), $0.893$ for $p=0.1$ ($R=0.57$), $0.962$ for $p=0.01$ ($R=0.09$). At equal rate
 sparse ternary weights are slightly better than dense binary ones: at one bit per weight
@@ -550,7 +563,8 @@ finite-size excess of a few per cent.}
 and the ceiling that always holds is the counting bound $\alpha\le R$ of \eqref{eq:elementary}.
 Theory predicts that hidden units help: with $\pm1$ weights a committee machine with non-overlapping
 inputs has a replica-symmetric capacity of $0.92$ bits per weight for three hidden units and
-$0.95$ for many \citep{BarkaiHanselSompolinsky1992}, and the parity machine reaches the counting
+$0.95$ for many \citep{BarkaiHanselSompolinsky1992}, values which our own evaluation
+reproduces ($0.9206$ and $0.9470$), and the parity machine reaches the counting
 bound, $\alpha_c=1$, already with two hidden units \citep{BarkaiKanter1991}.
 Table~\ref{tab:arch} confirms both orderings at 24 weights. The gain of the committee machine
 over the single unit is $0.57\pm0.09$ labels, and the parity machines store 93--96\% of the 24
@@ -795,8 +809,11 @@ range, more than the falling theoretical curve of the single unit.
 \section{Status of the results and limitations}\label{sec:status}
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-\item \emph{Proved.} Proposition~\ref{prop:rate}, given the theorem of
-\citet{ShcherbinaTirozzi2003} on the Gardner volume. For the cube it is the result of
+\item \emph{Proved.} Proposition~\ref{prop:rate}, given the Gardner volume formula
+\eqref{eq:gardner} for Gaussian patterns. The proof of \citet{ShcherbinaTirozzi2003} is written
+for $\pm1$ patterns, and we rely on the Gaussian form of their theorem as stated by
+\citet{AltschulerTikhomirov2024} without having checked a proof of it; the rotation argument
+itself does need rotation-invariant patterns. For the cube the proposition is the result of
 \citet{AltschulerTikhomirov2024}; the extension to arbitrary codes needs no new idea. The
 expansions \eqref{eq:asympt} are elementary and agree with the numerical evaluation of
 \eqref{eq:gardner}.

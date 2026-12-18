@@ -105,3 +105,9 @@ smaller scripts).
 - The references in `refs.bib` were checked against publisher or arXiv pages; the zero-threshold
   capacities stated by Gutfreund & Stein (1990) were compared number by number and agree with ours
   to within one unit of their last digit (`results/gutfreund_stein_sets.txt`).
+- Also read in full and compared: Bouten, Komoda & Serneels (1990) (maximum 1.17 at 63% of the
+  weights kept; they already used the volume argument for sparse ±1 weights, now credited in the
+  paper), Barkai, Hansel & Sompolinsky (1992) (0.92 and 0.95; ours 0.9206 and 0.9470) and Krauth &
+  Opper (1989). Shcherbina & Tirozzi (2003) prove the Gardner volume formula for ±1 patterns; the
+  main proposition needs it for Gaussian patterns and relies on the form quoted by Altschuler &
+  Tikhomirov (2024), which was not checked against a proof. Barkai & Kanter (1991) was not read.
