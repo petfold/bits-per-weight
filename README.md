@@ -113,4 +113,5 @@ smaller scripts).
 - Open point: Shcherbina & Tirozzi (2002, 2003) prove the Gardner volume formula for ±1 patterns.
   The main proposition needs it for Gaussian patterns. That statement is in the introduction of
   Talagrand's *Mean Field Models for Spin Glasses*, Volume I (read in a 2010 draft); its proof is
-  in Volume II, which was not read.
+  in Volume II (chapter "The Gardner Formula for the Sphere", pp. 3–47), which is not openly
+  available and was not read.
