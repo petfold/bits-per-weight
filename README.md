@@ -90,6 +90,14 @@ Python 3 with NumPy and SciPy only. The training experiments take seven to eight
 (`train_capacity.py`, then `train_capacity.py highK`, then `train_replicates.py` and the three
 smaller scripts).
 
+## Licence
+
+- The paper – text, figures and tables: `paper/capacity_note.tex`, `paper/capacity_note.pdf`,
+  `paper/refs.bib` and `paper/data/` – is licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`paper/LICENSE`).
+- The code and the raw results – everything else, including `paper/make_data.py` – are under the
+  MIT licence (`LICENSE`).
+
 ## Notes
 
 - Building the paper needs a TeX distribution with `pgfplots` and `natbib`.
