@@ -16,7 +16,9 @@ Setting: random Gaussian patterns, random labels, zero errors. "Load" = bits sto
   α\*(R) ≈ R − R²/(π² ln 2) for small R and ≈ 2 − 1.95·2^(−R) for large R.
   The one-bit case is known (Krauth & Mézard 1989; Altschuler & Tikhomirov 2024); the proof carries
   over unchanged. Both halves of the statement are machine-checked in Lean 4 (`lean/`),
-  conditional on the Gardner volume formula.
+  conditional on the Gardner volume formula. The bound needs Gaussian (rotation-invariant)
+  patterns; the random-code half holds for any pattern distribution with that volume formula,
+  including ±1 patterns.
 - K equally spaced levels (replica calculation): 0.833, 1.175, 1.360, 1.660, 1.822, 1.952, 1.987 bits
   per weight for K = 2, 3, 4, 8, 16, 64, 256; that is 0.83, 0.74, 0.68, 0.55, 0.46, 0.33, 0.25 per
   bit of weight. So: no precision reaches 2 bits, 2 bits of precision give about 68% of it, 6 bits
@@ -137,6 +139,10 @@ smaller scripts).
 - Sparse labels: Gardner (1988), eqs. (39)–(44), and Gutfreund & Stein (1990), section 6, were
   re-read for the section on sparse labels; the bibliographic data of Willshaw, Buneman &
   Longuet-Higgins (1969) were checked against Crossref.
+- Shcherbina & Tirozzi (2003), Theorem 3, was re-read for the claim that the random-code half of
+  the proposition holds for ±1 patterns: it gives the volume formula for ±1 patterns in
+  probability, which is all that half needs. The references for Lean 4 and Mathlib were checked
+  against Crossref.
 - The main proposition rests on the Gardner volume formula for Gaussian patterns, which is
   Theorem 8.4.1 of Talagrand, *Mean Field Models for Spin Glasses*, Volume II (read; the statement
   matches the form used). The papers of Shcherbina & Tirozzi (2002, 2003) treat ±1 patterns.

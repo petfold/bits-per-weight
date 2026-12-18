@@ -308,6 +308,30 @@ every architecture; hence $v(\alpha)\ge\alpha$, and the volume bound is never we
 counting bound. The typical volumes of such networks are known only from replica calculations.
 \end{remark}
 
+\begin{remark}[Patterns that are not Gaussian]\label{rem:pm1}
+Part~(ii) uses nothing about the patterns except that $V\ge 2^{-N(v(\alpha)+\epsilon)}$ with
+probability tending to one for every $\epsilon>0$. It therefore holds for every distribution of
+the patterns for which the volume formula \eqref{eq:gardner} is known in this sense, and in
+particular for patterns with independent $\pm1$ components, by Theorem~3 of
+\citet{ShcherbinaTirozzi2003}. Part~(i) needs the rotation invariance of the patterns and is not
+claimed for $\pm1$ patterns.
+\end{remark}
+
+\begin{remark}[Formal verification]\label{rem:lean}
+Both parts of Proposition~\ref{prop:rate} have been checked in Lean~4 \citep{MouraUllrich2021}
+with the library Mathlib \citep{Mathlib2020}; the files are in the folder
+\href{\repourl/tree/main/lean}{\texttt{lean}} of the repository. The formal statement takes as
+hypotheses the two halves of \eqref{eq:talagrand}, namely that $V\le 2^{-N(v-\epsilon)}$ and
+that $V\ge 2^{-N(v+\epsilon)}$, each with probability tending to one for every $\epsilon>0$. It
+concludes (i) for Gaussian patterns and every sequence of codes with at most $2^{RN}$ non-zero
+members, $R<v$, and (ii) for patterns of any distribution and $2^{RN}$ independent Gaussian
+weight vectors, $R>v$. There $V$ is the probability that the direction of a standard Gaussian
+vector stores the labels, and the labels are arbitrary instead of random. The volume formula
+itself is not formalised, nor are the function $v(\alpha)$ and its inverse: the formal
+statement compares a rate $R$ with a volume rate $v$. In place of the random rotation the
+formal proof uses a reflection that maps one weight direction to another.
+\end{remark}
+
 \paragraph{Low and high rates.}
 Expanding \eqref{eq:gardner} for small $q$ gives $g(\alpha)=-\alpha\ln2-\alpha^2/\pi^2+O(\alpha^3)$, and for
 $\alpha\to2$ the minimum is at $1-q\simeq(2-\alpha)/4$, which gives
@@ -967,8 +991,10 @@ range, more than the falling theoretical curve of the single unit.
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item \emph{Proved.} Proposition~\ref{prop:rate}. It rests on the Gardner volume formula for
 Gaussian patterns in the form \eqref{eq:talagrand} \citep[Theorem~8.4.1]{Talagrand2011b}. The
-rotation argument needs rotation-invariant patterns, so the proposition is not claimed for $\pm1$
-patterns. For the cube the proposition is the result of
+rotation argument needs rotation-invariant patterns, so part~(i) is not claimed for $\pm1$
+patterns; part~(ii) holds for them as well (Remark~\ref{rem:pm1}). The deduction of the
+proposition from \eqref{eq:talagrand} has been checked in Lean~4 (Remark~\ref{rem:lean}). For
+the cube part~(i) is the result of
 \citet{AltschulerTikhomirov2024}; the extension to arbitrary codes needs no new idea. The
 expansions \eqref{eq:asympt} are elementary and agree with the numerical evaluation of
 \eqref{eq:gardner}.
@@ -1264,6 +1290,14 @@ Appendices~\ref{app:train} and~\ref{app:sens}), and
 They use Python with NumPy and SciPy only; the raw output of the runs reported here is in the
 folder \href{\repourl/tree/main/results}{\texttt{results}} of the repository.
 \end{sloppypar}
+
+The Lean proof of Proposition~\ref{prop:rate} (Remark~\ref{rem:lean}) is in the folder
+\href{\repourl/tree/main/lean}{\texttt{lean}}, whose
+\href{\repourl/blob/main/lean/README.md}{\texttt{README}} lists the theorems and what they
+assume. What is said about it here refers to commit
+\href{\repourl/tree/fc06c53d1fff5df5fbd3630d188cc6f0c597289a/lean}{\texttt{fc06c53}}, which
+builds with Lean~4.37.0 and Mathlib~v4.37.0 (\texttt{lake build}), contains no \texttt{sorry}
+and uses only the three standard axioms of Lean.
 
 \clearpage
 \bibliographystyle{abbrvnat}
